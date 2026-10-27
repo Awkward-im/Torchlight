@@ -1,6 +1,7 @@
 ﻿{}
 {TODO: sound file info}
 {TODO: replace Start and Stop buttons by one (move caption/hint text to resourcestrings}
+{TODO: in ideal, position trackbar}
 unit rgvSound;
 
 interface

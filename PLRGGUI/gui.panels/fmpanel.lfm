@@ -361,6 +361,7 @@ object PanelForm: TPanelForm
     end
   end
   object mnuGrid: TPopupMenu
+    OnPopup = mnuGridPopup
     Left = 352
     Top = 336
     object miGridExtract: TMenuItem
@@ -373,7 +374,13 @@ object PanelForm: TPanelForm
       Action = actRename
     end
     object miGridView: TMenuItem
-      Action = actView
+      Action = actViewAsIs
+    end
+    object miGridText: TMenuItem
+      Action = actViewAsText
+    end
+    object miGridDump: TMenuItem
+      Action = actViewAsDump
     end
     object miGridSep1: TMenuItem
       Caption = '-'
@@ -412,37 +419,17 @@ object PanelForm: TPanelForm
       Caption = 'Refresh'
       OnExecute = execRefreshList
     end
-    object actNewFile: TAction
-      Category = 'List'
-      Caption = 'New File'
-      OnExecute = execNewFile
-    end
     object actNewDir: TAction
       Caption = 'New Directory'
       OnExecute = execNewDir
     end
+    object actImportDir: TAction
+      Caption = 'Import Directory'
+      OnExecute = execImportDir
+    end
     object actRename: TAction
       Caption = 'Rename'
       OnExecute = execRename
-    end
-    object actSelectAll: TAction
-      Category = 'List'
-      Caption = 'Select &All'
-      OnExecute = execSelectAll
-    end
-    object actInverse: TAction
-      Caption = 'Inverse selection'
-      OnExecute = execInverse
-    end
-    object actExtract: TAction
-      Category = 'List'
-      Caption = 'Extract selected'
-      OnExecute = execExtractSelected
-    end
-    object actExtractDir: TAction
-      Category = 'Tree'
-      Caption = 'Extract Directory'
-      OnExecute = execExtractDir
     end
     object actDelete: TAction
       Caption = 'Delete'
@@ -456,34 +443,65 @@ object PanelForm: TPanelForm
       Caption = 'Undo'
       OnExecute = execUndo
     end
-    object actRoot: TAction
-      Category = 'List'
-      Caption = 'Go to root'
-      OnExecute = execGoToRoot
-    end
-    object actView: TAction
-      Category = 'List'
-      Caption = '&View'
-      OnExecute = execView
-    end
-    object actImportFile: TAction
-      Category = 'List'
-      Caption = 'Import File'
-      OnExecute = execImportFile
-    end
-    object actImportDir: TAction
-      Caption = 'Import Directory'
-      OnExecute = execImportDir
-    end
     object actDirList: TAction
       Category = 'Tree'
       Caption = 'Copy subdir list'
       OnExecute = execDirList
     end
+    object actExtractDir: TAction
+      Category = 'Tree'
+      Caption = 'Extract Directory'
+      OnExecute = execExtractDir
+    end
     object actExtractCurDir: TAction
       Category = 'Tree'
       Caption = 'Extract selected only'
       OnExecute = execExtractCurDir
+    end
+    object actNewFile: TAction
+      Category = 'List'
+      Caption = 'New File'
+      OnExecute = execNewFile
+    end
+    object actSelectAll: TAction
+      Category = 'List'
+      Caption = 'Select &All'
+      OnExecute = execSelectAll
+    end
+    object actInverse: TAction
+      Category = 'List'
+      Caption = 'Inverse selection'
+      OnExecute = execInverse
+    end
+    object actExtract: TAction
+      Category = 'List'
+      Caption = 'Extract selected'
+      OnExecute = execExtractSelected
+    end
+    object actRoot: TAction
+      Category = 'List'
+      Caption = 'Go to root'
+      OnExecute = execGoToRoot
+    end
+    object actViewAsIs: TAction
+      Category = 'List'
+      Caption = '&View'
+      OnExecute = execView
+    end
+    object actViewAsText: TAction
+      Category = 'List'
+      Caption = 'View as &Text'
+      OnExecute = execViewAsText
+    end
+    object actViewAsDump: TAction
+      Category = 'List'
+      Caption = 'View as &Dump'
+      OnExecute = execViewAsDump
+    end
+    object actImportFile: TAction
+      Category = 'List'
+      Caption = 'Import File'
+      OnExecute = execImportFile
     end
   end
 end

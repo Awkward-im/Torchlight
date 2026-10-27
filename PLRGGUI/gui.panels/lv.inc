@@ -549,6 +549,22 @@ begin
   end;
 end;
 
+procedure TPanelForm.GoToLetter(aletter:AnsiChar);
+var
+  i:integer;
+begin
+  for i:=0 to lvList.Items.Count-1 do
+  begin
+    if UpCase(AnsiChar(lvList.Items[i].Caption[1]))=aletter then
+    begin
+      lvList.ItemIndex:=i;
+      lvList.ItemFocused:=lvList.Items[i];
+      lvList.Items[i].MakeVisible(true);
+      exit;
+    end;
+  end;
+end;
+
 procedure TPanelForm.SelectInList(afirst:boolean);
 begin
   if lvList.Items.Count>1 then

@@ -92,6 +92,7 @@ const
   tl2Last         = $18;
 
 //--- Hob File Types
+//** XTX - XBox texture file. unique for different hardwares
 const                  // hob flags: 1 - Add to pak?; 2 - binary reader?compile?; 3 - pack?
   hobText       = $00; //  0 111(TEXT)              .TXT
   hobModel      = $01; //  1 111(MESH)              .MDL .MESH

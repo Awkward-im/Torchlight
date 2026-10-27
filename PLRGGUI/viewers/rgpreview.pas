@@ -1,8 +1,6 @@
 ﻿{
   Unit for preview processing
 }
-{TODO: Add picture exts for lrec.ftype=typeOther/typeUnknown for case of shell. At least, webp}
-{TODO: imageset: view as text for xml for and as source for dat form}
 {TODO: MakePreview flag for read only? (text presentation)}
 {TODO: notify if preview list was changed (new added, old closed)}
 unit rgPreview;
@@ -15,12 +13,6 @@ uses
   RGGlobal,
   RGCtrl;
 
-{
-const
-  vAsIs   = 0;
-  vAsText = 1;
-  vAsDump = 2;
-}
 type
   TViewMode = (vAsIs, vAsText, vAsDump);
 
@@ -102,6 +94,15 @@ begin
   begin
     result:=PreviewText(actrl,aidx)
   end
+{
+  else if lrec.ftype=typeFX then
+  begin
+    if RGTypeExtIsText(lext) then
+      result:=PreviewText(actrl,aidx)
+    else
+      result:=PreviewDump(actrl,aidx)
+  end
+}
 
   else if lrec.ftype=typeLayout then
   begin
@@ -123,15 +124,6 @@ begin
 
   // Text
   else if lrec.ftype=typeUI then result:=PreviewText(actrl,aidx)
-{
-  else if lrec.ftype=typeFX then
-  begin
-    if RGTypeExtIsText(lext) then
-      result:=PreviewText(actrl,aidx)
-    else
-      result:=PreviewDump(actrl,aidx)
-  end
-}
   // DAT, RAW, ANIMATION, TEMPLATE
   else if (lrec.ftype and $FF)=typeData then result:=PreviewSource(actrl,aidx)
 

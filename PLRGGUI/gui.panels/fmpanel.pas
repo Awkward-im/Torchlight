@@ -25,7 +25,9 @@ type
     alPanel: TActionList;
     actImportFile: TAction;
     actImportDir : TAction;
-    actView      : TAction;
+    actViewAsIs  : TAction;
+    actViewAsText: TAction;
+    actViewAsDump: TAction;
     actRefresh   : TAction;
     actMark      : TAction;
     actUndo      : TAction;
@@ -44,6 +46,8 @@ type
     miGridNew       : TMenuItem;
     miGridRename    : TMenuItem;
     miGridView      : TMenuItem;
+    miGridText      : TMenuItem;
+    miGridDump      : TMenuItem;
     miGridSep1      : TMenuItem;
     miGridImportDir : TMenuItem;
     miGridImportFile: TMenuItem;
@@ -88,8 +92,8 @@ type
 
     procedure cbContentChange(Sender: TObject);
     procedure ColMenuClick(Sender: TObject);
-    procedure execDelete(Sender: TObject);
 
+    procedure execDelete(Sender: TObject);
     procedure execDirList(Sender: TObject);
     procedure execExtractCurDir(Sender: TObject);
     procedure execExtractDir(Sender: TObject);
@@ -106,9 +110,12 @@ type
     procedure execSelectAll(Sender: TObject);
     procedure execUndo(Sender: TObject);
     procedure execView(Sender: TObject);
+    procedure execViewAsText(Sender: TObject);
+    procedure execViewAsDump(Sender: TObject);
 
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
+    procedure mnuGridPopup(Sender: TObject);
     procedure SetPanelInactive(Sender: TObject);
     procedure SetPanelActive  (Sender: TObject);
 
@@ -146,6 +153,8 @@ type
     FPanelType:integer;
     FPopupNode: TTreeNode;
 
+    procedure GoUpDir();
+
     procedure AddBranch(aroot:TTreeNode; adir:integer);
     procedure BuildShellRootList;
 //    procedure SelectTreePath(adir:integer);
@@ -162,6 +171,7 @@ type
     function  IsParentDirSelected():boolean;
     procedure SelectFile(aidx:integer);
     procedure SelectInList(afirst:boolean);
+    procedure GoToLetter(aletter:AnsiChar);
 
     procedure SelectLine();
     procedure SelectAll (ainverse:boolean=false);
@@ -492,7 +502,6 @@ end;
 
 procedure TPanelForm.cbContentChange(Sender: TObject);
 var
-  lpanel:TPanelForm;
   lctrl:IntPtr;
 begin
   SetPanelActive(self);
@@ -676,7 +685,7 @@ begin
   begin
     if actrl^.Files[aidx]^.ftype<>typeDirectory then
     begin
-      fmPreview:=MakePreview(actrl^,aidx,false);
+      fmPreview:=MakePreview(actrl^,aidx,vAsIs);
       if fmPreview<>nil then
       begin
         fmPreview.BorderStyle:=bsNone;
@@ -729,12 +738,20 @@ end;
 procedure TPanelForm.DoListKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
   lform:TForm;
+  lmode:rgpreview.TViewMode;
 begin
   // DblClick, Change directory
   if (Key=VK_RETURN) and (Shift=[]) then
   begin
     DoListDblClick(Sender);
   end
+
+  // fast moving to first file?
+  else if (Shift=[ssAlt]) and (Key in [VK_A..VK_Z]) then
+  begin
+    GoToLetter(AnsiChar(ORD('A')+Key-VK_A));
+  end
+
   else if (Key=VK_R) and (Shift=[ssCtrl]) then
   begin
     execRefreshList(nil);
@@ -771,6 +788,11 @@ begin
   begin
     SelectAll(false);
   end
+  // go to dir up
+  else if (Key=VK_PRIOR) and (Shift=[ssCtrl]) then
+  begin
+    GoUpDir();
+  end
   // go to root
   else if (Key=VK_OEM_5) and (Shift=[ssCtrl]) then
   begin
@@ -784,7 +806,10 @@ begin
   // Preview in separate window
   else if (Key=VK_F3) then
   begin
-    lform:=MakePreview(Ctrl^,GetSelectedFile(),(Shift<>[]));
+    lmode:=vAsIs;
+    if (Shift=[ssShift]) then lmode:=vAsDump;
+    if (Shift=[ssCtrl ]) then lmode:=vAsText;
+    lform:=MakePreview(Ctrl^,GetSelectedFile(),lmode);
     if lform<>nil then lform.Show;
   end
   // Create New file
@@ -900,6 +925,25 @@ begin
   Key:=0;
 end;
 
+procedure TPanelForm.GoUpDir();
+var
+  ls:string;
+  lidx:integer;
+begin
+  if GetPanelType()=panelShell then
+  begin
+    ls:=ExtractName(FShellPath);
+    FShellPath:=ExtractPath(FShellPath);
+    FillShellList(ls);
+  end
+  else
+  begin
+    lidx:=IntPtr(lvList.Items[0].Data);
+    if lidx<0 then lidx:=0;
+    FillList(Ctrl^.AsDir(lidx));
+  end;
+end;
+
 // right now - just directory changing
 procedure TPanelForm.DoListDblClick(Sender: TObject);
 var
@@ -1006,6 +1050,23 @@ end;
 procedure TPanelForm.FormDestroy(Sender: TObject);
 begin
   FShell.Free;
+end;
+
+procedure TPanelForm.mnuGridPopup(Sender: TObject);
+var
+  lshow:boolean;
+begin
+  lshow:=not Ctrl^.IsDir(GetActiveFile(Ctrl,ListIndex));
+
+  miGridView.Visible:=lshow;
+  miGridDump.Visible:=lshow;
+
+  lshow:=(GetPanelType()<>panelShell) and not IsParentDirSelected();
+  miGridMark      .Visible:=lshow;
+  miGridUndo      .Visible:=lshow;
+  miGridExtract   .Visible:=lshow;
+  miGridImportDir .Visible:=lshow;
+  miGridImportFile.Visible:=lshow;
 end;
 
 function TPanelForm.OnChangeDefault(actrl:pointer; idx:integer; aevent:integer):integer;

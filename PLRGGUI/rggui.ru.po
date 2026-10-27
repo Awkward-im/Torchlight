@@ -399,10 +399,6 @@ msgstr ""
 msgid "Copy subdir list"
 msgstr ""
 
-#: tpanelform.actdump.caption
-msgid "View as &dump"
-msgstr ""
-
 #: tpanelform.actextract.caption
 msgid "Extract selected"
 msgstr ""
@@ -459,8 +455,17 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
-#: tpanelform.actview.caption
+#: tpanelform.actviewasdump.caption
+msgid "View as &Dump"
+msgstr ""
+
+#: tpanelform.actviewasis.caption
+msgctxt "tpanelform.actviewasis.caption"
 msgid "&View"
+msgstr ""
+
+#: tpanelform.actviewastext.caption
+msgid "View as &Text"
 msgstr ""
 
 #: tpanelform.lvlist.columns[0].caption

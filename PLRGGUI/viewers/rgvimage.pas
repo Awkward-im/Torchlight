@@ -1,5 +1,4 @@
-﻿{}
-{$DEFINE CustomFormats} // PNG and TGA from Imaging. JPEG still from RTL. DDS from Imaging always
+﻿{$DEFINE UseFCL}
 unit rgvImage;
 
 interface
@@ -23,17 +22,17 @@ uses
   Buttons,
   ExtCtrls,
 
+{$IFDEF UseFCL}
+  lclimgreg,
+{$ELSE UseFCL}
   Imaging,
+  ImagingTypes,
+  ImagingComponents,
   ImagingDds,
-{$IFDEF CustomFormats}
   ImagingNetworkGraphics,
   ImagingTarga,
   ImagingJpeg,
-{$ELSE}
-  lazTGA,
-{$ENDIF}
-  ImagingTypes,
-  ImagingComponents,
+{$ENDIF UseFCL}
 
   RGGlobal,
   DMViewer;
@@ -78,7 +77,9 @@ end;
 function PreviewImage(var actrl:TRGController; aidx:integer):TForm;
 var
   lst :TMemoryStream;
+{$IFNDEF UseFCL}
   limg:TImageData;
+{$ENDIF}
   lbuf:PByte;
   ls:AnsiString;
   lsize:integer;
@@ -129,13 +130,14 @@ begin
     imgPreview.Parent      :=TImageForm(result);
 
     ls:=ExtractExt(FastWideToStr(actrl.Files[aidx]^.Name));
-    if (ls='.DDS') or
-{$IFDEF CustomFormats}
-       (ls='.PNG') or (ls='.TGA') or
-{$ENDIF}      
-      ((PByte(lbuf)[0]=ORD('D')) and
-       (PByte(lbuf)[1]=ORD('D')) and
-       (PByte(lbuf)[2]=ORD('S'))) then
+
+    if ((PByte(lbuf)[0]=ORD('D')) and
+        (PByte(lbuf)[1]=ORD('D')) and
+        (PByte(lbuf)[2]=ORD('S'))) and
+       (ls<>'.DDS') then ls:='.DDS';
+
+{$IFNDEF UseFCL}
+    if (ls='.DDS') or (ls='.PNG') or (ls='.TGA') then
     begin
       InitImage(limg);
       LoadImageFromMemory(lbuf,lsize,limg);
@@ -146,6 +148,7 @@ begin
       FreeImage(limg);
     end
     else
+{$ENDIF}
     begin
       lst:=TMemoryStream.Create();
       try
@@ -154,7 +157,7 @@ begin
         lst.Write(lbuf^,lsize);
         lst.Position:=0;
         try
-  //        TImage(result).Picture.LoadFromStream(lst);
+//          imgPreview.Picture.LoadFromStream(lst);
           imgPreview.Picture.LoadFromStreamWithFileExt(lst, ls);
         except
         end;
@@ -169,11 +172,12 @@ begin
   end;
 end;
 
-{$IFNDEF CustomFormats}
+{$IFDEF UseFCL}
 initialization
-  LazTGA.Register;
+ lclimgreg.Register;
 
 finalization
-  LazTGA.UnRegister;
+ lclimgreg.UnRegister;
 {$ENDIF}
+
 end.

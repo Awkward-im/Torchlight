@@ -16,18 +16,14 @@
 
 {$ELSE}
 
-procedure TPanelForm.execGoToRoot(Sender: TObject);
+{%REGION Common}
+procedure TPanelForm.execRefreshList(Sender: TObject);
+var
+  ltype:integer;
 begin
-  case GetPanelType() of
-    panelList: begin
-      FillList(0);
-    end;
-
-    panelShell: begin
-      FShellPath:='';
-      FillShellList('');
-    end;
-  end;
+  ltype:=GetPanelType();
+  if      (ltype=panelShell) or (ltype=panelShellTree) then FillShellList('')
+  else if (ltype=panelList ) or (ltype=panelTree     ) then FillList(GetActiveDir(Ctrl,ListIndex));
 end;
 
 procedure TPanelForm.execNewDir(Sender: TObject);
@@ -60,33 +56,6 @@ begin
   lpath:=Ctrl^.Dirs[ldir].Name;
 
   Ctrl^.NewDir(WideToStr(lpath)+lname);
-end;
-
-procedure TPanelForm.execNewFile(Sender: TObject);
-var
-  lname:string;
-  lpath:PWideChar;
-  ldir:integer;
-begin
-  if GetPanelType()=panelShell then exit;
-
-  lname:=sNewFile;
-  if not InputQuery(rsCreateFile, rsFileDirName, lname) then exit;
-  if lname='' then exit;
-
-  if lname[Length(lname)]='/' then SetLength(lname,Length(lname)-1);
-  if IsNameExists(lname)>=0 then
-  begin
-    ShowMessage(rsExists);
-    exit;
-  end;
-
-  lname:=UpCase(lname);
-
-  ldir:=GetActiveDir(Ctrl,ListIndex);
-  lpath:=Ctrl^.Dirs[ldir].Name;
-
-  Ctrl^.UseData(nil,0,WideToStr(lpath)+lname);
 end;
 
 procedure TPanelForm.execRename(Sender: TObject);
@@ -148,16 +117,6 @@ begin
   FreeMem(pc);
 end;
 
-procedure TPanelForm.execSelectAll(Sender: TObject);
-begin
-  SelectAll(false);
-end;
-
-procedure TPanelForm.execInverse(Sender: TObject);
-begin
-  SelectAll(true);
-end;
-
 procedure TPanelForm.execDelete(Sender: TObject);
 begin
   Delete(0);
@@ -169,7 +128,6 @@ begin
     Delete(1)
   else if not IsParentDirSelected() then
     Ctrl^.MarkToRemove(GetSelectedFile())
-
 end;
 
 procedure TPanelForm.execUndo(Sender: TObject);
@@ -178,14 +136,6 @@ begin
     Delete(2)
   else
     Ctrl^.RemoveUpdate(GetSelectedFile());
-end;
-
-procedure TPanelForm.execView(Sender: TObject);
-var
-  lform:TForm;
-begin
-  lform:=MakePreview(Ctrl^,GetSelectedFile(),false);
-  if lform<>nil then lform.Show;
 end;
 
 {
@@ -202,7 +152,7 @@ begin
     begin
       SetLength(ls,Length(ls)-1);
 //      SysUtils.RemoveDir(ls);
-      DeleteDirectory(ls,false);
+      DeleteDirectory(ls,false,true);
     end
     else
       SysUtils.DeleteFile(ls);
@@ -216,12 +166,13 @@ var
   i,lidx,ltype:integer;
 begin
   arr:=nil;
+  ltype:=GetPanelType();
+
   if (ltype=panelTree) or (ltype=panelShellTree) then
     lidx:=Ctrl^.AsFile(GetActiveDir(Ctrl,ListIndex))
   else
     lidx:=GetSelectionList(arr);
 
-  ltype:=GetPanelType();
   if ltype<>panelShell then
   begin
     case acode of
@@ -297,6 +248,352 @@ begin
 
   if (ltype=panelShell) or (ltype=panelShellTree) then
     FillShellList('');
+end;
+
+function TPanelForm.OnImportDouble(actrl:PRGController; idx:integer;
+         var newdata:PByte; var newsize:integer):TRGDoubleAction;
+var
+  ls:AnsiString;
+  f:file of byte;
+  lold,lnew:PByte;
+  loldsize,lnewsize:integer;
+  istext:boolean;
+begin
+  lnew:=nil;
+  lold:=nil;
+
+//  istext:=(RGTypeOfExt(FCtrl^.Files[idx]^.Name) and $FF)=typeData;
+  istext:=(Ctrl^.Files[idx]^.ftype and $FF)=typeData;
+
+  // if size=0 then newdata is PUnicodeChar'ed filename
+  lnewsize:=newsize;
+  if newsize=0 then
+  begin
+    if istext then
+    begin
+      DecompileFile(PUnicodeChar(newdata),lnew,false);
+      lnewsize:=Length(PUnicodeChar(lnew))*SizeOf(WideChar);
+    end
+    else
+    begin
+      {$I-}
+      AssignFile(f,PUnicodeChar(newdata));
+      Reset(f);
+      if IOResult=0 then
+      begin
+        lnewsize:=Filesize(f);
+        GetMem(lnew,lnewsize);
+        BlockRead(f,lnew^,lnewsize);
+        CloseFile(f);
+      end;
+    end;
+  end;
+
+  // Check for same file
+  loldsize:=Ctrl^.GetSource(idx,lold);
+  if loldsize=lnewsize then
+  begin
+    if CompareMem(lold,lnew,loldsize) then
+    begin
+      FreeMem(lold);
+      FreeMem(lnew);
+      exit(da_skip);
+    end;
+  end;
+
+  if newsize=0 then
+    ls:=FastWideToStr(PUnicodeChar(newdata))
+  else
+    ls:=FastWideToStr(Ctrl^.PathOfFile(idx))+FastWideToStr(Ctrl^.NameOfFile(idx));
+
+  with tAskForm.Create(ls, loldsize, lnewsize) do
+  begin
+//    ShowModal();
+//    result:=TRGDoubleAction(MyResult);
+    result:=ModalToAction(ShowModal());
+    Free;
+  end;
+  
+  case result of
+    da_renameold: begin
+      ls:=WideToStr(Ctrl^.NameOfFile(idx));
+      if InputQuery(rsRenameOld, rsNewName, ls) then
+        newdata:=PByte(StrToWide(ls))
+      else
+        result:=da_skip;
+    end;
+
+    da_saveas: begin
+      ls:=WideToStr(Ctrl^.NameOfFile(idx));
+      if InputQuery(rsRenameNew, rsNewName, ls) then
+        newdata:=PByte(StrToWide(ls))
+      else
+        result:=da_skip;
+    end;
+
+    da_compare: begin
+      if istext then
+      begin
+        with TCompareForm.Create(lold,lnew) do
+        begin
+          if ShowModal()=mrOk then
+          begin
+            newdata:=PByte(UnicodeText());
+            // skip CRLF, Add Sign
+            newsize:=(Length(PUnicodeChar(newdata))-1)*SizeOf(WideChar);
+            system.move(newdata^,(newdata+2)^,newsize);
+            PWord(newdata)^:=SIGN_UNICODE;
+            PWord(newdata+newsize)^:=0;
+          end
+          else
+            result:=da_skip;
+
+          Free;
+        end;
+      end;
+    end;
+
+  else
+  end;
+
+  FreeMem(lold);
+  FreeMem(lnew);
+end;
+
+procedure TPanelForm.execImportDir(Sender: TObject);
+var
+  ldir,ldst:AnsiString;
+  lcnt:integer;
+begin
+  if SelectDirectory(rsSelectDir,'',ldir) then
+  begin
+
+    lcnt:=GetActiveDir(Ctrl,ListIndex);
+    ldst:=FastWideToStr(Ctrl^.Dirs[lcnt].Name);
+
+    Ctrl^.OnDouble:=@OnImportDouble;
+    lcnt:=Ctrl^.ImportDir(ldst,ldir);
+    Ctrl^.OnDouble:=nil;
+
+    if lcnt>0 then
+      ShowMessage(IntToStr(lcnt)+rsImported+#13#10+rsLinkingNote)
+    else
+      ShowMessage(rsNothingImported);
+  end;
+end;
+{%ENDREGION Common}
+
+{%REGION Tree}
+function TPanelForm.GetPathFromNode(aNode:TTreeNode):string;
+var ldir:integer;
+begin
+
+  ldir:=IntPtr(UIntPtr(aNode.Data));
+  if ldir<0 then
+    result:=''
+  else
+	  result:=Ctrl^.Dirs[ldir].Name;
+{
+  result:='';
+  repeat
+    result:=aNode.Text+'/'+result;
+    aNode:=aNode.Parent;
+  until aNode=nil;
+}
+end;
+
+procedure TPanelForm.execDirList(Sender: TObject);
+var
+  sl:TStringList;
+  tn:TTreeNode;
+  i:integer;
+  b:boolean;
+begin
+  sl:=TStringList.Create;
+  for i:=0 to tvTree.Items.Count-1 do
+  begin
+    b:=true;
+    tn:=tvTree.Items[i].Parent;
+    while tn<>nil do
+    begin
+      if not tn.Expanded then
+      begin
+        b:=false;
+        break;
+      end;
+      tn:=tn.Parent;
+    end;
+    if b then
+      sl.Add(GetPathFromNode(tvTree.Items[i]));
+  end;
+  Clipboard.AsText:=sl.Text;
+  sl.Free;
+end;
+
+procedure TPanelForm.execExtractDir(Sender: TObject);
+begin
+  ExtractDir(Ctrl,GetActiveDir(Ctrl,ListIndex),true,false);
+end;
+
+procedure TPanelForm.execExtractCurDir(Sender: TObject);
+begin
+  ExtractDir(Ctrl,GetActiveDir(Ctrl,ListIndex),false,false);
+end;
+{%ENDREGION Tree}
+
+{%REGION List}
+procedure TPanelForm.execGoToRoot(Sender: TObject);
+begin
+  case GetPanelType() of
+    panelList: begin
+      FillList(0);
+    end;
+
+    panelShell: begin
+      FShellPath:='';
+      FillShellList('');
+    end;
+  end;
+end;
+
+procedure TPanelForm.execNewFile(Sender: TObject);
+var
+  lname:string;
+  lpath:PWideChar;
+  ldir:integer;
+begin
+  if GetPanelType()=panelShell then exit;
+
+  lname:=sNewFile;
+  if not InputQuery(rsCreateFile, rsFileDirName, lname) then exit;
+  if lname='' then exit;
+
+  if lname[Length(lname)]='/' then SetLength(lname,Length(lname)-1);
+  if IsNameExists(lname)>=0 then
+  begin
+    ShowMessage(rsExists);
+    exit;
+  end;
+
+  lname:=UpCase(lname);
+
+  ldir:=GetActiveDir(Ctrl,ListIndex);
+  lpath:=Ctrl^.Dirs[ldir].Name;
+
+  Ctrl^.UseData(nil,0,WideToStr(lpath)+lname);
+end;
+
+procedure TPanelForm.execSelectAll(Sender: TObject);
+begin
+  SelectAll(false);
+end;
+
+procedure TPanelForm.execInverse(Sender: TObject);
+begin
+  SelectAll(true);
+end;
+
+procedure TPanelForm.execView(Sender: TObject);
+var
+  lform:TForm;
+begin
+  lform:=MakePreview(Ctrl^,GetSelectedFile(),vAsIs);
+  if lform<>nil then lform.Show;
+end;
+
+procedure TPanelForm.execViewAsText(Sender: TObject);
+var
+  lform:TForm;
+begin
+  lform:=MakePreview(Ctrl^,GetSelectedFile(),vAsText);
+  if lform<>nil then lform.Show;
+end;
+
+procedure TPanelForm.execViewAsDump(Sender: TObject);
+var
+  lform:TForm;
+begin
+  lform:=MakePreview(Ctrl^,GetSelectedFile(),vAsDump);
+  if lform<>nil then lform.Show;
+end;
+
+procedure TPanelForm.execImportFile(Sender: TObject);
+var
+  OpenDialog: TOpenDialog;
+  ldir:AnsiString;
+  i,lcnt,lresult:integer;
+begin
+  if not GetPanelType() in [panelTree, panelList] then exit;
+
+  OpenDialog:=TOpenDialog.Create(nil);
+  try
+    OpenDialog.Options    :=[ofFileMustExist,ofAllowMultiSelect,ofEnableSizing];
+    OpenDialog.DefaultExt :='.*';
+    OpenDialog.Filter     :='';
+    OpenDialog.FilterIndex:=0;
+
+    if OpenDialog.Execute then
+    begin
+      i:=GetActiveDir(Ctrl,ListIndex);
+      ldir:=FastWideToStr(Ctrl^.Dirs[i].Name);
+
+      lcnt:=OpenDialog.Files.Count;
+      if lcnt>1 then OnChange(@self,0,faStart);
+      lresult:=0;
+      for i:=0 to lcnt-1 do
+      begin
+        // add update as file content (as is)
+        if Ctrl^.AddFileData(OpenDialog.Files[i],
+            ldir+FixFileExt(ExtractName(OpenDialog.Files[i])), true)>=0 then
+          inc(lresult);
+      end;
+      if lcnt>1 then OnChange(@self,lresult,faFinish);
+    end;
+  finally
+    OpenDialog.Free;
+  end;
+end;
+
+procedure TPanelForm.execExtractSelected(Sender: TObject);
+var
+  ls:AnsiString;
+  lselect:TIntegerDynArray;
+  lcnt,i,lfile:integer;
+begin
+  lselect:=nil;
+  lfile:=GetSelectionList(lselect);
+
+  lcnt:=0;
+  if lfile>=0 then
+  begin
+    if Ctrl^.IsDir(lfile) then
+      lcnt:=ExtractDir(Ctrl,Ctrl^.AsDir(lfile),true)
+    else
+      if SaveFile(Ctrl,lfile) then lcnt:=1;
+  end
+  else
+  begin
+    for i:=0 to High(lselect) do
+    begin
+      lfile:=lselect[i];
+      if Ctrl^.IsDir(lfile) then
+        inc(lcnt,ExtractDir(Ctrl,Ctrl^.AsDir(lfile),true))
+      else
+        if SaveFile(Ctrl,lfile) then inc(lcnt);
+    end;
+  end;
+
+  if lcnt=1 then
+  begin
+    if Ctrl^.IsDir(lfile) then ls:='Directory ' else ls:='File ';
+    ShowMessage(ls+
+          WideToStr(Ctrl^.PathOfFile(lfile))+
+          WideToStr(Ctrl^.NameOfFile(lfile))+
+          #13#10+rsUnpackSucc);
+  end
+  else if lcnt>1 then ShowMessage(IntToStr(lcnt)+rsFilesUnpackSucc);
+
+  SetLength(lselect,0);
 end;
 
 (*
@@ -602,278 +899,7 @@ begin
     ShowMessage(rsNotCopied);
 end;
 *)
-function TPanelForm.OnImportDouble(actrl:PRGController; idx:integer;
-         var newdata:PByte; var newsize:integer):TRGDoubleAction;
-var
-  ls:AnsiString;
-  f:file of byte;
-  lold,lnew:PByte;
-  loldsize,lnewsize:integer;
-  istext:boolean;
-begin
-  lnew:=nil;
-  lold:=nil;
 
-//  istext:=(RGTypeOfExt(FCtrl^.Files[idx]^.Name) and $FF)=typeData;
-  istext:=(Ctrl^.Files[idx]^.ftype and $FF)=typeData;
-
-  // if size=0 then newdata is PUnicodeChar'ed filename
-  lnewsize:=newsize;
-  if newsize=0 then
-  begin
-    if istext then
-    begin
-      DecompileFile(PUnicodeChar(newdata),lnew,false);
-      lnewsize:=Length(PUnicodeChar(lnew))*SizeOf(WideChar);
-    end
-    else
-    begin
-      {$I-}
-      AssignFile(f,PUnicodeChar(newdata));
-      Reset(f);
-      if IOResult=0 then
-      begin
-        lnewsize:=Filesize(f);
-        GetMem(lnew,lnewsize);
-        BlockRead(f,lnew^,lnewsize);
-        CloseFile(f);
-      end;
-    end;
-  end;
-
-  // Check for same file
-  loldsize:=Ctrl^.GetSource(idx,lold);
-  if loldsize=lnewsize then
-  begin
-    if CompareMem(lold,lnew,loldsize) then
-    begin
-      FreeMem(lold);
-      FreeMem(lnew);
-      exit(da_skip);
-    end;
-  end;
-
-  if newsize=0 then
-    ls:=FastWideToStr(PUnicodeChar(newdata))
-  else
-    ls:=FastWideToStr(Ctrl^.PathOfFile(idx))+FastWideToStr(Ctrl^.NameOfFile(idx));
-
-  with tAskForm.Create(ls, loldsize, lnewsize) do
-  begin
-//    ShowModal();
-//    result:=TRGDoubleAction(MyResult);
-    result:=ModalToAction(ShowModal());
-    Free;
-  end;
-  
-  case result of
-    da_renameold: begin
-      ls:=WideToStr(Ctrl^.NameOfFile(idx));
-      if InputQuery(rsRenameOld, rsNewName, ls) then
-        newdata:=PByte(StrToWide(ls))
-      else
-        result:=da_skip;
-    end;
-
-    da_saveas: begin
-      ls:=WideToStr(Ctrl^.NameOfFile(idx));
-      if InputQuery(rsRenameNew, rsNewName, ls) then
-        newdata:=PByte(StrToWide(ls))
-      else
-        result:=da_skip;
-    end;
-
-    da_compare: begin
-      if istext then
-      begin
-        with TCompareForm.Create(lold,lnew) do
-        begin
-          if ShowModal()=mrOk then
-          begin
-            newdata:=PByte(UnicodeText());
-            // skip CRLF, Add Sign
-            newsize:=(Length(PUnicodeChar(newdata))-1)*SizeOf(WideChar);
-            system.move(newdata^,(newdata+2)^,newsize);
-            PWord(newdata)^:=SIGN_UNICODE;
-            PWord(newdata+newsize)^:=0;
-          end
-          else
-            result:=da_skip;
-
-          Free;
-        end;
-      end;
-    end;
-
-  else
-  end;
-
-  FreeMem(lold);
-  FreeMem(lnew);
-end;
-
-procedure TPanelForm.execImportDir(Sender: TObject);
-var
-  ldir,ldst:AnsiString;
-  lcnt:integer;
-begin
-  if SelectDirectory(rsSelectDir,'',ldir) then
-  begin
-
-    lcnt:=GetActiveDir(Ctrl,ListIndex);
-    ldst:=FastWideToStr(Ctrl^.Dirs[lcnt].Name);
-
-    Ctrl^.OnDouble:=@OnImportDouble;
-    lcnt:=Ctrl^.ImportDir(ldst,ldir);
-    Ctrl^.OnDouble:=nil;
-
-    if lcnt>0 then
-      ShowMessage(IntToStr(lcnt)+rsImported+#13#10+rsLinkingNote)
-    else
-      ShowMessage(rsNothingImported);
-  end;
-end;
-
-procedure TPanelForm.execImportFile(Sender: TObject);
-var
-  OpenDialog: TOpenDialog;
-  ldir:AnsiString;
-  i,lcnt,lresult:integer;
-begin
-  if not GetPanelType() in [panelTree, panelList] then exit;
-
-  OpenDialog:=TOpenDialog.Create(nil);
-  try
-    OpenDialog.Options    :=[ofFileMustExist,ofAllowMultiSelect,ofEnableSizing];
-    OpenDialog.DefaultExt :='.*';
-    OpenDialog.Filter     :='';
-    OpenDialog.FilterIndex:=0;
-
-    if OpenDialog.Execute then
-    begin
-      i:=GetActiveDir(Ctrl,ListIndex);
-      ldir:=FastWideToStr(Ctrl^.Dirs[i].Name);
-
-      lcnt:=OpenDialog.Files.Count;
-      if lcnt>1 then OnChange(@self,0,faStart);
-      lresult:=0;
-      for i:=0 to lcnt-1 do
-      begin
-        // add update as file content (as is)
-        if Ctrl^.AddFileData(OpenDialog.Files[i],
-            ldir+FixFileExt(ExtractName(OpenDialog.Files[i])), true)>=0 then
-          inc(lresult);
-      end;
-      if lcnt>1 then OnChange(@self,lresult,faFinish);
-    end;
-  finally
-    OpenDialog.Free;
-  end;
-end;
-
-procedure TPanelForm.execRefreshList(Sender: TObject);
-var
-  ltype:integer;
-begin
-  ltype:=GetPanelType();
-  if      (ltype=panelShell) or (ltype=panelShellTree) then FillShellList('')
-  else if (ltype=panelList ) or (ltype=panelTree     ) then FillList(GetActiveDir(Ctrl,ListIndex));
-end;
-
-procedure TPanelForm.execExtractSelected(Sender: TObject);
-var
-  ls:AnsiString;
-  lselect:TIntegerDynArray;
-  lcnt,i,lfile:integer;
-begin
-  lselect:=nil;
-  lfile:=GetSelectionList(lselect);
-
-  lcnt:=0;
-  if lfile>=0 then
-  begin
-    if Ctrl^.IsDir(lfile) then
-      lcnt:=ExtractDir(Ctrl,Ctrl^.AsDir(lfile),true)
-    else
-      if SaveFile(Ctrl,lfile) then lcnt:=1;
-  end
-  else
-  begin
-    for i:=0 to High(lselect) do
-    begin
-      lfile:=lselect[i];
-      if Ctrl^.IsDir(lfile) then
-        inc(lcnt,ExtractDir(Ctrl,Ctrl^.AsDir(lfile),true))
-      else
-        if SaveFile(Ctrl,lfile) then inc(lcnt);
-    end;
-  end;
-
-  if lcnt=1 then
-  begin
-    if Ctrl^.IsDir(lfile) then ls:='Directory ' else ls:='File ';
-    ShowMessage(ls+
-          WideToStr(Ctrl^.PathOfFile(lfile))+
-          WideToStr(Ctrl^.NameOfFile(lfile))+
-          #13#10+rsUnpackSucc);
-  end
-  else if lcnt>1 then ShowMessage(IntToStr(lcnt)+rsFilesUnpackSucc);
-
-  SetLength(lselect,0);
-end;
-
-procedure TPanelForm.execExtractDir(Sender: TObject);
-begin
-  ExtractDir(Ctrl,GetActiveDir(Ctrl,ListIndex),true,false);
-end;
-
-procedure TPanelForm.execExtractCurDir(Sender: TObject);
-begin
-  ExtractDir(Ctrl,GetActiveDir(Ctrl,ListIndex),false,false);
-end;
-
-function TPanelForm.GetPathFromNode(aNode:TTreeNode):string;
-//var ldir:integer;
-begin
-{  ldir:=IntPtr(UIntPtr(aNode.Data));
-  if ldir<0 then
-    result:=''
-  else
-	  result:=ctrl.Dirs[ldir].Name;
-}
-  result:='';
-  repeat
-    result:=aNode.Text+'/'+result;
-    aNode:=aNode.Parent;
-  until aNode=nil;
-end;
-
-procedure TPanelForm.execDirList(Sender: TObject);
-var
-  sl:TStringList;
-  tn:TTreeNode;
-  i:integer;
-  b:boolean;
-begin
-  sl:=TStringList.Create;
-  for i:=0 to tvTree.Items.Count-1 do
-  begin
-    b:=true;
-    tn:=tvTree.Items[i].Parent;
-    while tn<>nil do
-    begin
-      if not tn.Expanded then
-      begin
-        b:=false;
-        break;
-      end;
-      tn:=tn.Parent;
-    end;
-    if b then
-      sl.Add(GetPathFromNode(tvTree.Items[i]));
-  end;
-  Clipboard.AsText:=sl.Text;
-  sl.Free;
-end;
+{%ENDREGION List}
 
 {$ENDIF}

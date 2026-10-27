@@ -1,4 +1,4 @@
-﻿{
+{
   Vampyre Imaging Library
   by Marek Mauder
   https://github.com/galfar/imaginglib
@@ -28,10 +28,6 @@ type
   public
     constructor Create;
   end;
-
-  { Dynamic array of TImageData records }
-  TDynImageDataArray = array of TImageData;
-
 
 { ------------------------------------------------------------------------
                        Low Level Interface Functions
@@ -73,7 +69,7 @@ function DetermineStreamFormat(Stream: TStream): string;
   the memory is in one of them returns its string identifier
   (which can be used in LoadFromStream/LoadFromMem type functions).
   If memory is not in any of the supported formats empty string is returned.}
-function DetermineMemoryFormat(Data: Pointer; Size: LongInt): string;
+function DetermineMemoryFormat(Data: Pointer; Size: Int64): string;
 { Checks that an appropriate file format is supported purely from inspecting
   the given file name's extension (not contents of the file itself).
   The file need not exist.}
@@ -94,7 +90,7 @@ function LoadImageFromFile(const FileName: string; var Image: TImageData): Boole
   is not changed.}
 function LoadImageFromStream(Stream: TStream; var Image: TImageData): Boolean;
 { Loads single image from given memory location.}
-function LoadImageFromMemory(Data: Pointer; Size: LongInt; var Image: TImageData): Boolean;
+function LoadImageFromMemory(Data: Pointer; Size: Int64; var Image: TImageData): Boolean;
 { Loads multiple images from given file.}
 function LoadMultiImageFromFile(const FileName: string;
   var Images: TDynImageDataArray): Boolean;
@@ -103,7 +99,7 @@ function LoadMultiImageFromFile(const FileName: string;
 function LoadMultiImageFromStream(Stream: TStream;
   var Images: TDynImageDataArray): Boolean;
 { Loads multiple images from given memory location.}
-function LoadMultiImageFromMemory(Data: Pointer; Size: LongInt;
+function LoadMultiImageFromMemory(Data: Pointer; Size: Int64;
   var Images: TDynImageDataArray): Boolean;
 
 { Saving Functions }
@@ -117,7 +113,7 @@ function SaveImageToStream(const Ext: string; Stream: TStream;
 { Saves single image to given memory location. Memory must be allocated and its
   size is passed in Size parameter in which number of written bytes is returned.
   Ext identifies desired image file format (jpg, png, dds, ...).}
-function SaveImageToMemory(const Ext: string; Data: Pointer; var Size: LongInt;
+function SaveImageToMemory(const Ext: string; Data: Pointer; var Size: Int64;
   const Image: TImageData): Boolean;
 { Saves multiple images to given file. If format supports
   only single level images and there are multiple images to be saved,
@@ -136,7 +132,7 @@ function SaveMultiImageToStream(const Ext: string; Stream: TStream;
   its size is passed in Size parameter in which number of written bytes is returned.
   Ext identifies desired image file format (jpg, png, dds, ...).}
 function SaveMultiImageToMemory(const Ext: string; Data: Pointer;
-  var Size: LongInt; const Images: TDynImageDataArray): Boolean;
+  var Size: Int64; const Images: TDynImageDataArray): Boolean;
 
 { Manipulation Functions }
 
@@ -148,7 +144,7 @@ function ConvertImage(var Image: TImageData; DestFormat: TImageFormat): Boolean;
 { Flips given image. Reverses the image along its horizontal axis - the top
   becomes the bottom and vice versa.}
 function FlipImage(var Image: TImageData): Boolean;
-{ Mirrors given image. Reverses the image along its vertical axis � the left
+{ Mirrors given image. Reverses the image along its vertical axis - the left
   side becomes the right and vice versa.}
 function MirrorImage(var Image: TImageData): Boolean;
 { Resizes given image to new dimensions. Nearest, bilinear, or bicubic filtering
@@ -221,6 +217,7 @@ function ReplaceColor(var Image: TImageData; X, Y, Width, Height: LongInt;
 function StretchRect(const SrcImage: TImageData; SrcX, SrcY, SrcWidth,
   SrcHeight: LongInt; var DstImage: TImageData; DstX, DstY, DstWidth,
   DstHeight: LongInt; Filter: TResizeFilter): Boolean;
+
 { Copies pixel of Image at [X, Y] to memory pointed at by Pixel. Doesn't
   work with special formats.}
 procedure GetPixelDirect(const Image: TImageData; X, Y: LongInt; Pixel: Pointer);
@@ -243,6 +240,23 @@ function GetPixelFP(const Image: TImageData; X, Y: LongInt): TColorFPRec;
   native format and then written to Image. Works for all image formats (except special)
   so it is not very fast.}
 procedure SetPixelFP(const Image: TImageData; X, Y: LongInt; const Color: TColorFPRec); 
+{ Function for getting pixel colors. Native pixel is read from Image and
+  then translated to 64 bit ARGB (16 bits per channel). Works for all image
+  formats (except special) so it is not very fast.}
+function GetPixel64(const Image: TImageData; X, Y: LongInt): TColor64Rec;
+{ Procedure for setting pixel colors. Input 64 bit ARGB color (16 bits per
+  channel) is translated to native format and then written to Image.
+  Works for all image formats (except special) so it is not very fast.}
+procedure SetPixel64(const Image: TImageData; X, Y: LongInt; const Color: TColor64Rec);
+
+{ Returns pointer to pixel at [X, Y] of image in regular (not special) data format.
+  Coordinates are not checked.}
+function GetPixelPointer(const Image: TImageData; X, Y: Integer): Pointer; overload;
+{ Returns pointer to the first pixel of scanline Y of image in regular
+  (not special) data format. Y is not checked.
+  Both functions have overloads with BytesPerPixel parameter in ImagingTypes
+  unit: those are inlined, use them where the size of pixels is at hand.}
+function GetScanlinePointer(const Image: TImageData; Y: Integer): Pointer; overload;
 
 { Palette Functions }
 
@@ -295,6 +309,10 @@ function PopOptions: Boolean;
 function GetImageFormatInfo(Format: TImageFormat; out Info: TImageFormatInfo): Boolean;
 { Returns size in bytes of Width x Height area of pixels. Works for all formats.}
 function GetPixelsSize(Format: TImageFormat; Width, Height: LongInt): Int64;
+{ Returns number of pixels of the image (Width * Height). Use this instead
+  of multiplying the dimensions: the product of two 32 bit integers
+  overflows for images with 2^31 pixels or more.}
+function GetPixelCount(const Image: TImageData): NativeInt; {$IFDEF USE_INLINE}inline;{$ENDIF}
 
 { IO Functions }
 
@@ -327,7 +345,8 @@ procedure WriteRawImageRect(Data: Pointer; Left, Top, Width, Height: Integer;
 
 { Convenience/helper Functions }
 
-{ Resizes image proportionally to fit the given width and height. }
+{ Resizes image proportionally to fit the given width and height.
+  SrcImage and DestImage can be the same image.}
 procedure ResizeImageToFit(const SrcImage: TImageData; FitWidth, FitHeight: Integer;
   Filter: TResizeFilter; var DestImage: TImageData);
 
@@ -380,9 +399,11 @@ type
   TFileFormatFeature = (
     ffLoad,
     ffSave,
-    ffMultiImage,
-    ffProgress,
-    ffReadScanlines);
+    ffMultiImage,    // multiple images can be in the file
+    ffHugeImages,    // handles >4GB images, exact limits depend on file format
+    ffProgress,      // reports progress, unsupported now
+    ffReadScanlines  // return individual scanlines, unsupported now
+  );
 
   TFileFormatFeatures = set of TFileFormatFeature;
 
@@ -461,7 +482,7 @@ type
     function LoadFromStream(Stream: TStream; var Images: TDynImageDataArray;
       OnlyFirstLevel: Boolean = False): Boolean;
     { Loads images from memory source.}
-    function LoadFromMemory(Data: Pointer; Size: LongInt;
+    function LoadFromMemory(Data: Pointer; Size: Int64;
       var Images: TDynImageDataArray; OnlyFirstLevel: Boolean = False): Boolean;
 
     { Saves images to file. If format supports only single level images and
@@ -480,7 +501,7 @@ type
       independent images. Data must be already allocated and their size passed
       as Size parameter, number of written bytes is then returned in the same
       parameter.}
-    function SaveToMemory(Data: Pointer; var Size: LongInt;
+    function SaveToMemory(Data: Pointer; var Size: Int64;
       const Images: TDynImageDataArray; OnlyFirstLevel: Boolean = False): Boolean;
 
     { Makes Image compatible with this file format (that means it is in one
@@ -683,38 +704,37 @@ implementation
 
 uses
 {$IFNDEF DONT_LINK_FILE_FORMATS}
-{$IFNDEF DONT_LINK_BITMAP}
-  ImagingBitmap,
+  {$IFNDEF DONT_LINK_BITMAP}
+    ImagingBitmap,
+  {$ENDIF}
+  {$IFNDEF DONT_LINK_JPEG}
+    ImagingJpeg,
+  {$ENDIF}
+  {$IF not Defined(DONT_LINK_PNG) or not Defined(DONT_LINK_MNG) or not Defined(DONT_LINK_JNG)}
+    ImagingNetworkGraphics,
+  {$IFEND}
+  {$IFNDEF DONT_LINK_GIF}
+    ImagingGif,
+  {$ENDIF}
+  {$IFNDEF DONT_LINK_DDS}
+    ImagingDds,
+  {$ENDIF}
+  {$IFNDEF DONT_LINK_QOI}
+    ImagingQoi,
+  {$ENDIF}
+  {$IFNDEF DONT_LINK_TARGA}
+    ImagingTarga,
+  {$ENDIF}
+  {$IFNDEF DONT_LINK_PNM}
+    ImagingPortableMaps,
+  {$ENDIF}
+  {$IFNDEF DONT_LINK_RADHDR}
+    ImagingRadiance,
+  {$ENDIF}
+  {$IFNDEF DONT_LINK_EXT_FILE_FORMATS}
+    ImagingExtFileFormats,
+  {$ENDIF}
 {$ENDIF}
-{$IFNDEF DONT_LINK_JPEG}
-  ImagingJpeg,
-{$ENDIF}
-{$IF not Defined(DONT_LINK_PNG) or not Defined(DONT_LINK_MNG) or not Defined(DONT_LINK_JNG)}
-  ImagingNetworkGraphics,
-{$IFEND}
-{$IFNDEF DONT_LINK_GIF}
-  ImagingGif,
-{$ENDIF}
-{$IFNDEF DONT_LINK_DDS}
-  ImagingDds,
-{$ENDIF}
-{$IFNDEF DONT_LINK_QOI}
-  ImagingQoi,
-{$ENDIF}
-{$IFNDEF DONT_LINK_TARGA}
-  ImagingTarga,
-{$ENDIF}
-{$IFNDEF DONT_LINK_PNM}
-  ImagingPortableMaps,
-{$ENDIF}
-{$IFNDEF DONT_LINK_RADHDR}
-  ImagingRadiance,
-{$ENDIF}
-{$IFNDEF DONT_LINK_EXTRAS}
-  ImagingExtFileFormats,
-{$ENDIF}
-{$ENDIF}
-  //ImagingDebug,
   ImagingFormats, ImagingUtility, ImagingIO, Variants;
 
 resourcestring
@@ -813,7 +833,7 @@ var
   LoadOverrideFormat: TImageFormat = ifUnknown;
   // Variable for ImagingSaveOverrideFormat option
   SaveOverrideFormat: TImageFormat = ifUnknown;
-  // Variable for ImagingSaveOverrideFormat option
+  // Variable for ImagingMipMapFilter option
   MipMapFilter: TSamplingFilter = sfLinear;
   // Variable for ImagingBinaryThreshold option
   BinaryThreshold: Integer = 128;
@@ -1038,7 +1058,7 @@ begin
   end;
 end;
 
-function DetermineMemoryFormat(Data: Pointer; Size: LongInt): string;
+function DetermineMemoryFormat(Data: Pointer; Size: Int64): string;
 var
   I: LongInt;
   Fmt: TImageFileFormat;
@@ -1151,7 +1171,7 @@ begin
   end;
 end;
 
-function LoadImageFromMemory(Data: Pointer; Size: LongInt; var Image: TImageData): Boolean;
+function LoadImageFromMemory(Data: Pointer; Size: Int64; var Image: TImageData): Boolean;
 var
   Format: TImageFileFormat;
   IArray: TDynImageDataArray;
@@ -1206,7 +1226,7 @@ begin
   end;
 end;
 
-function LoadMultiImageFromMemory(Data: Pointer; Size: LongInt;
+function LoadMultiImageFromMemory(Data: Pointer; Size: Int64;
   var Images: TDynImageDataArray): Boolean;
 var
   Format: TImageFileFormat;
@@ -1256,7 +1276,7 @@ begin
   end;
 end;
 
-function SaveImageToMemory(const Ext: string; Data: Pointer; var Size: LongInt;
+function SaveImageToMemory(const Ext: string; Data: Pointer; var Size: Int64;
   const Image: TImageData): Boolean;
 var
   Format: TImageFileFormat;
@@ -1298,7 +1318,7 @@ begin
 end;
 
 function SaveMultiImageToMemory(const Ext: string; Data: Pointer;
-  var Size: LongInt; const Images: TDynImageDataArray): Boolean;
+  var Size: Int64; const Images: TDynImageDataArray): Boolean;
 var
   Format: TImageFileFormat;
 begin
@@ -1348,7 +1368,8 @@ function ConvertImage(var Image: TImageData; DestFormat: TImageFormat): Boolean;
 var
   NewData: Pointer;
   NewPal: PPalette32;
-  NewSize, NumPixels: Int64;
+  NewSize: Int64;
+  NumPixels: NativeInt;
   SrcInfo, DstInfo: PImageFormatInfo;
 begin
   Assert(IsImageFormatValid(DestFormat));
@@ -1384,10 +1405,12 @@ begin
 
     if (not SrcInfo.IsSpecial) and (not DstInfo.IsSpecial) then
     begin
-      NumPixels := Int64(Width) * Height;
-      NewSize := NumPixels * DstInfo.BytesPerPixel;
+      NumPixels := GetPixelCount(Image);
+      NewSize := Int64(NumPixels) * DstInfo.BytesPerPixel;
       NewData := AllocMem(NewSize);
-      NewPal := AllocMem(DstInfo.PaletteEntries * SizeOf(TColor32Rec));
+      NewPal := nil;
+      if DstInfo.PaletteEntries > 0 then
+        NewPal := AllocMem(DstInfo.PaletteEntries * SizeOf(TColor32Rec));
 
       if SrcInfo.IsIndexed then
       begin
@@ -1458,12 +1481,15 @@ end;
 
 function FlipImage(var Image: TImageData): Boolean;
 var
-  P1, P2, Buff: Pointer;
-  WidthBytes, I: LongInt;
+  P1, P2: Pointer;
+  Buff: TDynByteArray;
+  I: LongInt;
+  WidthBytes: PtrInt;
   OldFmt: TImageFormat;
 begin
   Result := False;
   OldFmt := Image.Format;
+
   if TestImage(Image) then
   with Image do
   try
@@ -1471,19 +1497,16 @@ begin
       ConvertImage(Image, ifDefault);
 
     WidthBytes := Width * ImageFormatInfos[Format].BytesPerPixel;
-    GetMem(Buff, WidthBytes);
-    try
-      // Swap all scanlines of image
-      for I := 0 to Height div 2 - 1 do
-      begin
-        P1 := @PByteArray(Bits)[I * WidthBytes];
-        P2 := @PByteArray(Bits)[(Height - I - 1) * WidthBytes];
-        Move(P1^, Buff^, WidthBytes);
-        Move(P2^, P1^, WidthBytes);
-        Move(Buff^, P2^, WidthBytes);
-      end;
-    finally
-      FreeMemNil(Buff);
+    SetLength(Buff, WidthBytes);
+
+    // Swap all scanlines of image
+    for I := 0 to Height div 2 - 1 do
+    begin
+      P1 := GetScanlinePointer(Image, I);
+      P2 := GetScanlinePointer(Image, Height - I - 1);
+      Move(P1^, Buff[0], WidthBytes);
+      Move(P2^, P1^, WidthBytes);
+      Move(Buff[0], P2^, WidthBytes);
     end;
 
     if OldFmt <> Format then
@@ -1497,9 +1520,9 @@ end;
 
 function MirrorImage(var Image: TImageData): Boolean;
 var
-  Scanline: PByte;
+  Scanline: PBuffer;
   Buff: TColorFPRec;
-  Bpp, Y, X, WidthDiv2, WidthBytes, XLeft, XRight: LongInt;
+  Bpp, Y, X, WidthDiv2, XLeft, XRight: LongInt;
   OldFmt: TImageFormat;
 begin
   Result := False;
@@ -1512,20 +1535,18 @@ begin
 
     Bpp := ImageFormatInfos[Format].BytesPerPixel;
     WidthDiv2 := Width div 2;
-    WidthBytes := Width * Bpp;
 
     // Mirror all pixels on each scanline of image
     for Y := 0 to Height - 1 do
     begin
-      Scanline := @PByteArray(Bits)[Y * WidthBytes];
+      Scanline := GetScanlinePointer(Image, Y, Bpp);
       XLeft := 0;
       XRight := (Width - 1) * Bpp;
       for X := 0 to WidthDiv2 - 1 do
       begin
-        CopyPixel(@PByteArray(Scanline)[XLeft], @Buff, Bpp);
-        CopyPixel(@PByteArray(Scanline)[XRight],
-          @PByteArray(Scanline)[XLeft], Bpp);
-        CopyPixel(@Buff, @PByteArray(Scanline)[XRight], Bpp);
+        CopyPixel(@Scanline[XLeft], @Buff, Bpp);
+        CopyPixel(@Scanline[XRight], @Scanline[XLeft], Bpp);
+        CopyPixel(@Buff, @Scanline[XRight], Bpp);
         Inc(XLeft, Bpp);
         Dec(XRight, Bpp);
       end;
@@ -1587,7 +1608,7 @@ begin
   if TestImage(Image) and (SrcChannel <> DstChannel) then
   with Image do
   try
-    NumPixels := NativeInt(Width) * Height;
+    NumPixels := GetPixelCount(Image);
     Info := ImageFormatInfos[Format];
     Data := Bits;
 
@@ -1675,12 +1696,16 @@ function ReduceColors(var Image: TImageData; MaxColors: LongInt): Boolean;
 var
   TmpInfo: TImageFormatInfo;
   Data, Index: PWord;
-  I, NumPixels: LongInt;
+  I: NativeInt;
+  NumPixels: Int64;
   Pal: PPalette32;
   Col:PColor32Rec;
   OldFmt: TImageFormat;
 begin
   Result := False;
+  Data := nil;
+  Pal := nil;
+
   if TestImage(Image) then
   with Image do
   try
@@ -1690,14 +1715,16 @@ begin
     FillChar(TmpInfo, SizeOf(TmpInfo), 0);
     TmpInfo.PaletteEntries := MaxColors;
     TmpInfo.BytesPerPixel := 2;
-    NumPixels := Width * Height;
-    GetMem(Data, NumPixels * TmpInfo.BytesPerPixel);
-    GetMem(Pal, MaxColors * SizeOf(TColor32Rec));
+    NumPixels := GetPixelCount(Image);
+    Data := AllocMem(NumPixels * TmpInfo.BytesPerPixel);
+    Pal := AllocMem(MaxColors * SizeOf(TColor32Rec));
     ConvertImage(Image, ifA8R8G8B8);
+
     // We use median cut algorithm to create reduced palette and to
     // fill Data with indices to this palette
     ReduceColorsMedianCut(NumPixels, Bits, PByte(Data),
       ImageFormatInfos[Format], @TmpInfo, MaxColors, ColorReductionMask, Pal);
+
     Col := Bits;
     Index := Data;
     // Then we write reduced colors to the input image
@@ -1713,6 +1740,9 @@ begin
     ConvertImage(Image, OldFmt);
     Result := True;
   except
+    // Still allocated when the reduction itself has failed
+    FreeMem(Data);
+    FreeMem(Pal);
     RaiseImaging(SErrorReduceColors, [MaxColors, ImageToStr(Image)]);
   end;
 end;
@@ -1804,7 +1834,8 @@ function MapImageToPalette(var Image: TImageData; Pal: PPalette32;
   end;
 
 var
-  I, MaxEntries: LongInt;
+  I: NativeInt;
+  MaxEntries: LongInt;
   PIndex: PByte;
   PColor: PColor32Rec;
   CloneARGB: TImageData;
@@ -1831,10 +1862,10 @@ begin
     PColor := CloneARGB.Bits;
 
     // For every pixel of ARGB clone we find closest color in
-    // given palette and assign its index to resulting image's pixel
-    // procedure used here is very slow but simple and memory usage friendly
-    // (contrary to other methods)
-    for I := 0 to Image.Width * Image.Height - 1 do
+    // given palette and assign its index to resulting image's pixel.
+    // Procedure used here is very slow but simple and memory usage friendly
+    // (contrary to other methods).
+    for I := 0 to GetPixelCount(Image) - 1 do
     begin
       PIndex^ := Byte(FindNearestColor(Image.Palette, MaxEntries, PColor^));
       Inc(PIndex);
@@ -1869,7 +1900,7 @@ begin
     if Info.IsSpecial then
       ConvertImage(Image, ifDefault);
 
-    // We compute make sure that chunks are not larger than source image or negative
+    // We make sure that chunks are not larger than source image or negative
     ChunkWidth := ClampInt(ChunkWidth, 0, Image.Width);
     ChunkHeight := ClampInt(ChunkHeight, 0, Image.Height);
     // Number of chunks along X and Y axes is computed
@@ -1906,7 +1937,7 @@ begin
           CopyRect(Image, X * ChunkWidth, Y * ChunkHeight, XTrunc, YTrunc,
             Chunks[Y * XChunks + X], 0, 0);
         end;
-        
+
         // If source image is in indexed format we copy its palette to chunk
         if Info.IsIndexed then
         begin
@@ -1959,7 +1990,7 @@ begin
         TempImage := Images[I];
 
       // Update histogram with colors of each input image
-      ReduceColorsMedianCut(TempImage.Width * TempImage.Height, TempImage.Bits,
+      ReduceColorsMedianCut(GetPixelCount(TempImage), TempImage.Bits,
         nil, SrcInfo, nil, MaxColors, ColorReductionMask, nil, [raUpdateHistogram]);
 
       if Images[I].Bits <> TempImage.Bits then
@@ -1990,7 +2021,7 @@ begin
         NewImage(Images[I].Width, Images[I].Height, DstFormat, Target);
         // We map each input image to reduced palette and replace
         // image in array with mapped image
-        ReduceColorsMedianCut(Images[I].Width * Images[I].Height, Images[I].Bits,
+        ReduceColorsMedianCut(GetPixelCount(Images[I]), Images[I].Bits,
           Target.Bits, SrcInfo, DstInfo, MaxColors, 0, nil, [raMapImage]);
         Move(Pal^, Target.Palette^, MaxColors * SizeOf(TColor32Rec));
 
@@ -2012,11 +2043,11 @@ var
   var
     I, J, XPos: Integer;
     PixSrc, PixLeft, PixOldLeft: TColor32Rec;
-    LineDst: PByteArray;
+    LineDst: PBuffer;
     SrcPtr: PColor32;
   begin
-    SrcPtr := @PByteArray(Src.Bits)[Row * Src.Width * Bpp];
-    LineDst := @PByteArray(Dst.Bits)[Row * Dst.Width * Bpp];
+    SrcPtr := @PBuffer(Src.Bits)[PtrInt(Row) * Src.Width * Bpp];
+    LineDst := @PBuffer(Dst.Bits)[PtrInt(Row) * Dst.Width * Bpp];
     PixOldLeft.Color := 0;
 
     for I := 0 to Src.Width - 1 do
@@ -2047,7 +2078,7 @@ var
     PixSrc, PixLeft, PixOldLeft: TColor32Rec;
     SrcPtr: PByte;
   begin
-    SrcPtr := @PByteArray(Src.Bits)[Col * Bpp];
+    SrcPtr := @PBuffer(Src.Bits)[Col * Bpp];
     PixOldLeft.Color := 0;
 
     for I := 0 to Src.Height - 1 do
@@ -2061,7 +2092,7 @@ var
       begin
         for J := 0 to Bpp - 1 do
           PixSrc.Channels[J] := ClampToByte(PixSrc.Channels[J] - (PixLeft.Channels[J] - PixOldLeft.Channels[J]));
-        CopyPixel(@PixSrc, @PByteArray(Dst.Bits)[(YPos * Dst.Width + Col) * Bpp], Bpp);
+        CopyPixel(@PixSrc, @PBuffer(Dst.Bits)[(PtrInt(YPos) * Dst.Width + Col) * Bpp], Bpp);
       end;
       PixOldLeft := PixLeft;
       Inc(SrcPtr, Src.Width * Bpp);
@@ -2069,7 +2100,7 @@ var
 
     YPos := Src.Height + Offset;
     if YPos < Dst.Height then
-      CopyPixel(@PixOldLeft, @PByteArray(Dst.Bits)[(YPos * Dst.Width + Col) * Bpp], Bpp);
+      CopyPixel(@PixOldLeft, @PBuffer(Dst.Bits)[(PtrInt(YPos) * Dst.Width + Col) * Bpp], Bpp);
   end;
 
   procedure Rotate45(var Image: TImageData; Angle: Single);
@@ -2151,7 +2182,8 @@ var
   procedure RotateMul90(var Image: TImageData; Angle: Integer);
   var
     RotImage: TImageData;
-    X, Y, BytesPerPixel: Integer;
+    X, Y: Integer;
+    BytesPerPixel: PtrInt;
     RotPix, Pix: PByte;
   begin
     InitImage(RotImage);
@@ -2168,7 +2200,7 @@ var
         begin
           for Y := 0 to RotImage.Height - 1 do
           begin
-            Pix := @PByteArray(Image.Bits)[(Image.Width - Y - 1) * BytesPerPixel];
+            Pix := GetPixelPointer(Image, Image.Width - Y - 1, 0, BytesPerPixel);
             for X := 0 to RotImage.Width - 1 do
             begin
               CopyPixel(Pix, RotPix, BytesPerPixel);
@@ -2179,8 +2211,7 @@ var
         end;
       180:
         begin
-          Pix := @PByteArray(Image.Bits)[((Image.Height - 1) * Image.Width +
-            (Image.Width - 1)) * BytesPerPixel];
+          Pix := GetPixelPointer(Image, Image.Width - 1, Image.Height - 1, BytesPerPixel);
           for Y := 0 to RotImage.Height - 1 do
             for X := 0 to RotImage.Width - 1 do
             begin
@@ -2193,7 +2224,7 @@ var
         begin
           for Y := 0 to RotImage.Height - 1 do
           begin
-            Pix := @PByteArray(Image.Bits)[((Image.Height - 1) * Image.Width + Y) * BytesPerPixel];
+            Pix := GetPixelPointer(Image, Y, Image.Height - 1, BytesPerPixel);
             for X := 0 to RotImage.Width - 1 do
             begin
               CopyPixel(Pix, RotPix, BytesPerPixel);
@@ -2205,6 +2236,7 @@ var
     end;
 
     FreeMemNil(Image.Bits);
+    FreeMem(RotImage.Palette);
     RotImage.Palette := Image.Palette;
     Image := RotImage;
   end;
@@ -2253,8 +2285,9 @@ end;
 procedure RotateImageMul90(var Image: TImageData; AngleDeg: Integer);
 var
   RotImage: TImageData;
-  X, Y, BytesPerPixel: Integer;
+  X, Y: Integer;
   RotPix, Pix: PByte;
+  BytesPerPixel: PtrInt;
 begin
   if TestImage(Image) then
   try
@@ -2284,7 +2317,7 @@ begin
         begin
           for Y := 0 to RotImage.Height - 1 do
           begin
-            Pix := @PByteArray(Image.Bits)[(Image.Width - Y - 1) * BytesPerPixel];
+            Pix := GetPixelPointer(Image, Image.Width - Y - 1, 0, BytesPerPixel);
             for X := 0 to RotImage.Width - 1 do
             begin
               CopyPixel(Pix, RotPix, BytesPerPixel);
@@ -2295,8 +2328,7 @@ begin
         end;
       180:
         begin
-          Pix := @PByteArray(Image.Bits)[((Image.Height - 1) * Image.Width +
-            (Image.Width - 1)) * BytesPerPixel];
+          Pix := GetPixelPointer(Image, Image.Width - 1, Image.Height - 1, BytesPerPixel);
           for Y := 0 to RotImage.Height - 1 do
             for X := 0 to RotImage.Width - 1 do
             begin
@@ -2309,7 +2341,7 @@ begin
         begin
           for Y := 0 to RotImage.Height - 1 do
           begin
-            Pix := @PByteArray(Image.Bits)[((Image.Height - 1) * Image.Width + Y) * BytesPerPixel];
+            Pix := GetPixelPointer(Image, Y, Image.Height - 1, BytesPerPixel);
             for X := 0 to RotImage.Width - 1 do
             begin
               CopyPixel(Pix, RotPix, BytesPerPixel);
@@ -2321,6 +2353,7 @@ begin
     end;
 
     FreeMemNil(Image.Bits);
+    FreeMem(RotImage.Palette);
     RotImage.Palette := Image.Palette;
     Image := RotImage;
   except
@@ -2335,7 +2368,8 @@ function CopyRect(const SrcImage: TImageData; SrcX, SrcY, Width, Height: LongInt
   var DstImage: TImageData; DstX, DstY: LongInt): Boolean;
 var
   Info: PImageFormatInfo;
-  I, SrcWidthBytes, DstWidthBytes, MoveBytes: LongInt;
+  I, MoveBytes: LongInt;
+  SrcWidthBytes, DstWidthBytes: PtrInt;
   SrcPointer, DstPointer: PByte;
   WorkImage: TImageData;
   OldFormat: TImageFormat;
@@ -2370,11 +2404,9 @@ begin
 
       MoveBytes := Width * Info.BytesPerPixel;
       DstWidthBytes := DstImage.Width * Info.BytesPerPixel;
-      DstPointer := @PByteArray(DstImage.Bits)[DstY * DstWidthBytes +
-        DstX * Info.BytesPerPixel];
+      DstPointer := GetPixelPointer(DstImage, DstX, DstY, Info.BytesPerPixel);
       SrcWidthBytes := WorkImage.Width * Info.BytesPerPixel;
-      SrcPointer := @PByteArray(WorkImage.Bits)[SrcY * SrcWidthBytes +
-        SrcX * Info.BytesPerPixel];
+      SrcPointer := GetPixelPointer(WorkImage, SrcX, SrcY, Info.BytesPerPixel);
 
       for I := 0 to Height - 1 do
       begin
@@ -2400,7 +2432,8 @@ function FillRect(var Image: TImageData; X, Y, Width, Height: LongInt;
   FillColor: Pointer): Boolean;
 var
   Info: PImageFormatInfo;
-  I, J, ImageWidthBytes, RectWidthBytes, Bpp: Longint;
+  I, J, RectWidthBytes, Bpp: Integer;
+  ImageWidthBytes: PtrInt;
   LinePointer, PixPointer: PByte;
   OldFmt: TImageFormat;
 begin
@@ -2419,7 +2452,7 @@ begin
       Bpp := Info.BytesPerPixel;
       ImageWidthBytes := Image.Width * Bpp;
       RectWidthBytes := Width * Bpp;
-      LinePointer := @PByteArray(Image.Bits)[Y * ImageWidthBytes + X * Bpp];
+      LinePointer := GetPixelPointer(Image, X, Y, Bpp);
 
       for I := 0 to Height - 1 do
       begin
@@ -2452,7 +2485,8 @@ function ReplaceColor(var Image: TImageData; X, Y, Width, Height: LongInt;
   OldColor, NewColor: Pointer): Boolean;
 var
   Info: PImageFormatInfo;
-  I, J, WidthBytes, Bpp: Longint;
+  I, J, Bpp: Integer;
+  WidthBytes: PtrInt;
   LinePointer, PixPointer: PByte;
   OldFmt: TImageFormat;
 begin
@@ -2471,7 +2505,7 @@ begin
       Info := ImageFormatInfos[Image.Format];
       Bpp := Info.BytesPerPixel;
       WidthBytes := Image.Width * Bpp;
-      LinePointer := @PByteArray(Image.Bits)[Y * WidthBytes + X * Bpp];
+      LinePointer := GetPixelPointer(Image, X, Y, Bpp);
 
       for I := 0 to Height - 1 do
       begin
@@ -2581,7 +2615,7 @@ var
 begin
   Assert(Pixel <> nil);
   BytesPerPixel := ImageFormatInfos[Image.Format].BytesPerPixel;
-  CopyPixel(@PByteArray(Image.Bits)[(Y * Image.Width + X) * BytesPerPixel],
+  CopyPixel(@PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * BytesPerPixel],
     Pixel, BytesPerPixel);
 end;
 
@@ -2591,7 +2625,7 @@ var
 begin
   Assert(Pixel <> nil);
   BytesPerPixel := ImageFormatInfos[Image.Format].BytesPerPixel;
-  CopyPixel(Pixel, @PByteArray(Image.Bits)[(Y * Image.Width + X) * BytesPerPixel],
+  CopyPixel(Pixel, @PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * BytesPerPixel],
     BytesPerPixel);
 end;
 
@@ -2601,7 +2635,7 @@ var
   Data: PByte;
 begin
   Info := ImageFormatInfos[Image.Format];
-  Data := @PByteArray(Image.Bits)[(Y * Image.Width + X) * Info.BytesPerPixel];
+  Data := @PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * Info.BytesPerPixel];
   Result := GetPixel32Generic(Data, Info, Image.Palette);
 end;
 
@@ -2611,7 +2645,7 @@ var
   Data: PByte;
 begin
   Info := ImageFormatInfos[Image.Format];
-  Data := @PByteArray(Image.Bits)[(Y * Image.Width + X) * Info.BytesPerPixel];
+  Data := @PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * Info.BytesPerPixel];
   SetPixel32Generic(Data, Info, Image.Palette, Color);
 end;
 
@@ -2621,7 +2655,7 @@ var
   Data: PByte;
 begin
   Info := ImageFormatInfos[Image.Format];
-  Data := @PByteArray(Image.Bits)[(Y * Image.Width + X) * Info.BytesPerPixel];
+  Data := @PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * Info.BytesPerPixel];
   Result := GetPixelFPGeneric(Data, Info, Image.Palette);
 end;
 
@@ -2631,8 +2665,40 @@ var
   Data: PByte;
 begin
   Info := ImageFormatInfos[Image.Format];
-  Data := @PByteArray(Image.Bits)[(Y * Image.Width + X) * Info.BytesPerPixel];
+  Data := @PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * Info.BytesPerPixel];
   SetPixelFPGeneric(Data, Info, Image.Palette, Color);
+end;
+
+function GetPixel64(const Image: TImageData; X, Y: LongInt): TColor64Rec;
+var
+  Info: PImageFormatInfo;
+  Data: PByte;
+begin
+  Info := ImageFormatInfos[Image.Format];
+  Data := @PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * Info.BytesPerPixel];
+  Result := GetPixel64Generic(Data, Info, Image.Palette);
+end;
+
+procedure SetPixel64(const Image: TImageData; X, Y: LongInt; const Color: TColor64Rec);
+var
+  Info: PImageFormatInfo;
+  Data: PByte;
+begin
+  Info := ImageFormatInfos[Image.Format];
+  Data := @PBuffer(Image.Bits)[(Y * PtrInt(Image.Width) + X) * Info.BytesPerPixel];
+  SetPixel64Generic(Data, Info, Image.Palette, Color);
+end;
+
+function GetPixelPointer(const Image: TImageData; X, Y: Integer): Pointer;
+begin
+  Assert(not ImageFormatInfos[Image.Format].IsSpecial);
+  Result := GetPixelPointer(Image, X, Y, ImageFormatInfos[Image.Format].BytesPerPixel);
+end;
+
+function GetScanlinePointer(const Image: TImageData; Y: Integer): Pointer;
+begin
+  Assert(not ImageFormatInfos[Image.Format].IsSpecial);
+  Result := GetScanlinePointer(Image, Y, ImageFormatInfos[Image.Format].BytesPerPixel);
 end;
 
 { Palette Functions }
@@ -2834,6 +2900,11 @@ begin
     Result := 0;
 end;
 
+function GetPixelCount(const Image: TImageData): NativeInt;
+begin
+  Result := NativeInt(Image.Width) * Image.Height;
+end;
+
 { IO Functions }
 
 procedure SetUserFileIO(OpenProc: TOpenProc;
@@ -2859,7 +2930,8 @@ end;
 procedure ReadRawImage(Handle: TImagingHandle;  Width, Height: Integer;
   Format: TImageFormat; var Image: TImageData; const Offset: Int64; RowLength: Integer);
 var
-  WidthBytes, I: Integer;
+  I: Integer;
+  WidthBytes: PtrInt;
   Info: PImageFormatInfo;
 begin
   Info := ImageFormatInfos[Format];
@@ -2876,7 +2948,7 @@ begin
   // Read scanlines from input
   for I := 0 to Height - 1 do
   begin
-    IO.Read(Handle, @PByteArray(Image.Bits)[I * WidthBytes], WidthBytes);
+    IO.Read(Handle, @PBuffer(Image.Bits)[I * WidthBytes], WidthBytes);
     IO.Seek(Handle, RowLength - WidthBytes, smFromCurrent);
   end;
 end;
@@ -2936,7 +3008,8 @@ end;
 procedure ReadRawImageRect(Data: Pointer; Left, Top, Width, Height: Integer;
   var Image: TImageData; const Offset: Int64; RowLength: Integer);
 var
-  DestScanBytes, RectBytes, I: Integer;
+  RectBytes, I: Integer;
+  DestScanBytes: PtrInt;
   Info: PImageFormatInfo;
   Src, Dest: PByte;
 begin
@@ -2951,7 +3024,7 @@ begin
     RowLength := RectBytes;
 
   Src := Data;
-  Dest := @PByteArray(Image.Bits)[Top * DestScanBytes + Info.GetPixelsSize(Info.Format, Left, 1)];
+  Dest := @PBuffer(Image.Bits)[Top * DestScanBytes + Info.GetPixelsSize(Info.Format, Left, 1)];
   // Move past the header
   Inc(Src, Offset);
 
@@ -2967,7 +3040,8 @@ end;
 procedure WriteRawImage(Handle: TImagingHandle; const Image: TImageData;
   const Offset: Int64; RowLength: Integer);
 var
-  WidthBytes, I: Integer;
+  I: Integer;
+  WidthBytes: PtrInt;
   Info: PImageFormatInfo;
 begin
   Info := ImageFormatInfos[Image.Format];
@@ -2980,7 +3054,7 @@ begin
   // Write scanlines to output
   for I := 0 to Image.Height - 1 do
   begin
-    IO.Write(Handle, @PByteArray(Image.Bits)[I * WidthBytes], WidthBytes);
+    IO.Write(Handle, @PBuffer(Image.Bits)[I * WidthBytes], WidthBytes);
     IO.Seek(Handle, RowLength - WidthBytes, smFromCurrent);
   end;
 end;
@@ -3038,7 +3112,8 @@ end;
 procedure WriteRawImageRect(Data: Pointer; Left, Top, Width, Height: Integer;
   const Image: TImageData; const Offset: Int64; RowLength: Integer);
 var
-  SrcScanBytes, RectBytes, I: Integer;
+  RectBytes, I: Integer;
+  SrcScanBytes: PtrInt;
   Info: PImageFormatInfo;
   Src, Dest: PByte;
 begin
@@ -3052,7 +3127,7 @@ begin
   if RowLength = 0 then
     RowLength := RectBytes;
 
-  Src := @PByteArray(Image.Bits)[Top * SrcScanBytes + Info.GetPixelsSize(Info.Format, Left, 1)];
+  Src := @PBuffer(Image.Bits)[Top * SrcScanBytes + Info.GetPixelsSize(Info.Format, Left, 1)];
   Dest := Data;
   // Move past the header
   Inc(Dest, Offset);
@@ -3072,6 +3147,7 @@ procedure ResizeImageToFit(const SrcImage: TImageData; FitWidth, FitHeight: Inte
   Filter: TResizeFilter; var DestImage: TImageData);
 var
   CurSize, FitSize, DestSize: TSize;
+  WorkImage: TImageData;
 begin
   if not TestImage(SrcImage) then
     raise EImagingError.Create(SErrorInvalidInputImage);
@@ -3082,12 +3158,23 @@ begin
   CurSize.CY := SrcImage.Height;
   DestSize := ImagingUtility.ScaleSizeToFit(CurSize, FitSize);
 
-  NewImage(Max(DestSize.CX, 1), Max(DestSize.CY, 1), SrcImage.Format, DestImage);
-  if SrcImage.Palette <> nil then
-    CopyPalette(SrcImage.Palette, DestImage.Palette, 0, 0, ImageFormatInfos[SrcImage.Format].PaletteEntries);
+  // Resized to a work image as the source and destination can be the same image
+  InitImage(WorkImage);
 
-  StretchRect(SrcImage, 0, 0, CurSize.CX, CurSize.CY, DestImage, 0, 0,
-    DestSize.CX, DestSize.CY, Filter);
+  try
+    NewImage(Max(DestSize.CX, 1), Max(DestSize.CY, 1), SrcImage.Format, WorkImage);
+    if SrcImage.Palette <> nil then
+      CopyPalette(SrcImage.Palette, WorkImage.Palette, 0, 0, ImageFormatInfos[SrcImage.Format].PaletteEntries);
+
+    StretchRect(SrcImage, 0, 0, CurSize.CX, CurSize.CY, WorkImage, 0, 0,
+      DestSize.CX, DestSize.CY, Filter);
+  except
+    FreeImage(WorkImage);
+    raise;
+  end;
+
+  FreeImage(DestImage);
+  DestImage := WorkImage;
 end;
 
 { Color constructor functions }
@@ -3172,7 +3259,7 @@ end;
 
 function ImageToStr(const Image: TImageData): string;
 var
-  ImgSize: Integer;
+  ImgSize: Int64;
 begin
   if TestImage(Image) then
   with Image do
@@ -3700,7 +3787,7 @@ begin
   end;
 end;
 
-function TImageFileFormat.LoadFromMemory(Data: Pointer; Size: LongInt; var
+function TImageFileFormat.LoadFromMemory(Data: Pointer; Size: Int64; var
   Images: TDynImageDataArray; OnlyFirstLevel: Boolean): Boolean;
 var
   Handle: TImagingHandle;
@@ -3829,7 +3916,7 @@ begin
   end;
 end;
 
-function TImageFileFormat.SaveToMemory(Data: Pointer; var Size: LongInt;
+function TImageFileFormat.SaveToMemory(Data: Pointer; var Size: Int64;
   const Images: TDynImageDataArray; OnlyFirstLevel: Boolean): Boolean;
 var
   Handle: TImagingHandle;

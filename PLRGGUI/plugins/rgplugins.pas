@@ -7,6 +7,7 @@ interface
 
 uses
   Menus,
+  fmItemEdit,
   rgpRecipes;
 
 

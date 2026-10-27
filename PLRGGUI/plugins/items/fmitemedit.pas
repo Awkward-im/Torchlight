@@ -5,8 +5,8 @@ unit fmItemEdit;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ComCtrls,
-  Buttons, ExtendedTabControls;
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ComCtrls, Buttons,
+  RGCtrl, rgpBase;
 
 type
 
@@ -40,9 +40,30 @@ type
 var
   FormItemEdit: TFormItemEdit;
 
+function EditItem(var actrl:TRGController; idx:integer):integer;
+
+
 implementation
 
 {$R *.lfm}
 
-end.
 
+function EditItem(var actrl:TRGController; idx:integer):integer;
+begin
+  result:=-1;
+
+  with TFormItemEdit.Create(Application.MainForm) do
+  begin
+    try
+      if ShowModal=mrOk then
+        result:=idx
+    finally
+      Free;
+    end;
+  end;
+end;
+
+initialization
+  RegisterPlugin('&Item edit',@EditItem,rgptEdit);
+
+end.

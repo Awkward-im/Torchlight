@@ -142,7 +142,6 @@ implementation
 
 uses
   LCLType,
-  Imaging,
   RGGlobal;
 
 resourcestring

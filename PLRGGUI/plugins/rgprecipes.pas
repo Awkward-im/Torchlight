@@ -23,11 +23,22 @@ begin
   begin
     if CompareWide(actrl.PathOfFile(idx),'MEDIA/RECIPES/',14)=0 then
     begin
+{
+      with TFormRecipesEdit.Create(Application.MainForm) do
+      begin
+        try
+          if ShowModal=mrOk then
+            result:=idx
+        finally
+          Free;
+        end;
+      end;
+}
     end;
   end;
 end;
 
 initialization
-  RegisterPlugin(rgptEdit,'&Recipes',@EditRecipes);
+  RegisterPlugin('&Recipes',@EditRecipes,rgptEdit);
 
 end.

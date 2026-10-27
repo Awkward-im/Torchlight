@@ -171,8 +171,7 @@ procedure TBaseViewer.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 var
   i:integer;
 begin
-
-  if Viewer.miViews.Parent<>nil then
+  if (Viewer<>nil) and (Viewer.miViews<>nil) and (Viewer.miViews.Parent<>nil) then
   begin
     // Search and remove Self from menu list
     for i:=0 to Viewer.miViews.Count-1 do
@@ -216,23 +215,32 @@ begin
   ctrl:=@actrl;
   idx :=aidx;
 
-  if Viewer.miViews=nil then
+  if Viewer<>nil then
   begin
-    Viewer.miViews:=TMenuItem.Create(Application.MainForm.Menu);
-    Viewer.miViews.Caption:='&Views';
-    Application.MainForm.Menu.Items.Add(Viewer.miViews);
-  end;
-  if Viewer.miViews.Parent<>nil then
-  begin
-    mi:=TMenuItem.Create(Viewer.miViews);
-    mi.Tag    :=UIntPtr(Self);
-    mi.OnClick:=TNotifyEvent(MakeMethod(nil,@OnMenuItemClick));
+    if Viewer.miViews=nil then
+    begin
+      try
+        Viewer.miViews:=TMenuItem.Create(Application.MainForm.Menu);
+        if Viewer.miViews<>nil then
+        begin
+          Viewer.miViews.Caption:='&Views';
+          Application.MainForm.Menu.Items.Add(Viewer.miViews);
+        end;
+      except
+      end;
+    end;
+    if (Viewer.miViews<>nil) and (Viewer.miViews.Parent<>nil) then
+    begin
+      mi:=TMenuItem.Create(Viewer.miViews);
+      mi.Tag    :=UIntPtr(Self);
+      mi.OnClick:=TNotifyEvent(MakeMethod(nil,@OnMenuItemClick));
 
-    mi.Caption:=actrl.PAK.Name+': '+
-//!!       WideToStr(actrl.PathOfFile(aidx))+
-       WideToStr(actrl.Files[aidx]^.Name);
+      mi.Caption:=actrl.PAK.Name+': '+
+  //!!       WideToStr(actrl.PathOfFile(aidx))+
+         WideToStr(actrl.Files[aidx]^.Name);
 
-    Viewer.miViews.Add(mi);
+      Viewer.miViews.Add(mi);
+    end;
   end;
 
 end;

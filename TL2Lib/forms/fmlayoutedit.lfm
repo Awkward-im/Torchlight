@@ -125,6 +125,8 @@ object formLayoutEdit: TformLayoutEdit
       Font.Pitch = fpFixed
       Font.Quality = fqNonAntialiased
       TabOrder = 4
+      TabWidth = 2
+      MouseOptions = [emCtrlWheelZoom]
       Gutter.Width = 57
       RightGutter.Width = 0
       Lines.Strings = (

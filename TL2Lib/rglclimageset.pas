@@ -29,8 +29,8 @@ type
 implementation
 
 uses
-  Classes,
-  Imaging, ImagingTypes, ImagingComponents;
+  Classes
+  ,Imaging, ImagingTypes, ImagingComponents;
 
 
 procedure TRGImageset.GetImage(apic:TPicture; ais:integer=-1);
