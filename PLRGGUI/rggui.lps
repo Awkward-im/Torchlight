@@ -11,7 +11,7 @@
         <UsageCount Value="200"/>
         <EditorIndex Value="6"/>
         <TopLine Value="6"/>
-        <CursorPos X="36" Y="30"/>
+        <CursorPos X="13" Y="17"/>
       </Unit>
       <Unit>
         <Filename Value="..\TL2Lib\rgctrl.pas"/>
@@ -41,8 +41,8 @@
         <Loaded Value="True"/>
         <UsageCount Value="200"/>
         <EditorIndex Value="9"/>
-        <TopLine Value="115"/>
-        <CursorPos Y="97"/>
+        <TopLine Value="25"/>
+        <CursorPos X="39"/>
       </Unit>
       <Unit>
         <Filename Value="..\Addons\Imaging\Imaging.pas"/>
@@ -77,8 +77,8 @@
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
         <UsageCount Value="202"/>
-        <TopLine Value="736"/>
-        <CursorPos X="24" Y="752"/>
+        <TopLine Value="113"/>
+        <CursorPos X="25" Y="120"/>
       </Unit>
       <Unit>
         <Filename Value="gui.alt\fmguialt.pas"/>
@@ -94,7 +94,7 @@
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
         <UsageCount Value="200"/>
-        <EditorIndex Value="13"/>
+        <EditorIndex Value="15"/>
         <TopLine Value="637"/>
         <CursorPos X="26" Y="572"/>
       </Unit>
@@ -102,8 +102,8 @@
         <Filename Value="gui.settings\fmcorecfg.pas"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
-        <UsageCount Value="99"/>
-        <EditorIndex Value="15"/>
+        <UsageCount Value="103"/>
+        <EditorIndex Value="17"/>
         <TopLine Value="179"/>
         <CursorPos Y="195"/>
       </Unit>
@@ -111,8 +111,8 @@
         <Filename Value="gui.base\fmguibase.pas"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
-        <UsageCount Value="54"/>
-        <EditorIndex Value="14"/>
+        <UsageCount Value="58"/>
+        <EditorIndex Value="16"/>
         <TopLine Value="259"/>
         <CursorPos X="3" Y="281"/>
       </Unit>
@@ -120,9 +120,24 @@
         <Filename Value="plugins\items\fmitemedit.pas"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
-        <UsageCount Value="43"/>
-        <EditorIndex Value="18"/>
+        <UsageCount Value="47"/>
+        <EditorIndex Value="20"/>
         <CursorPos X="16"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\xAudio.pas"/>
+        <UsageCount Value="24"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="570"/>
+        <CursorPos Y="592"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\lame\LameSimple.pas"/>
+        <UsageCount Value="24"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="-1"/>
+        <TopLine Value="-1"/>
+        <CursorPos X="-1" Y="-1"/>
       </Unit>
       <Unit>
         <Filename Value="gui.base\unit1.pas"/>
@@ -175,7 +190,7 @@
         <UnitName Value="RGGUI.Core"/>
         <Loaded Value="True"/>
         <UsageCount Value="100"/>
-        <EditorIndex Value="17"/>
+        <EditorIndex Value="19"/>
         <TopLine Value="769"/>
         <CursorPos Y="734"/>
         <FoldState Value=" TL005D"/>
@@ -192,7 +207,7 @@
         <Filename Value="viewers\rgvtext.pas"/>
         <UnitName Value="rgvText"/>
         <Loaded Value="True"/>
-        <UsageCount Value="18"/>
+        <UsageCount Value="20"/>
         <EditorIndex Value="1"/>
         <TopLine Value="90"/>
         <CursorPos X="65" Y="113"/>
@@ -210,7 +225,7 @@
         <UnitName Value="RGGUI.Shared"/>
         <Loaded Value="True"/>
         <UsageCount Value="103"/>
-        <EditorIndex Value="16"/>
+        <EditorIndex Value="18"/>
         <TopLine Value="25"/>
         <CursorPos Y="35"/>
       </Unit>
@@ -227,9 +242,9 @@
         <UsageCount Value="107"/>
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="5"/>
-        <TopLine Value="542"/>
-        <CursorPos X="51" Y="558"/>
-        <FoldState Value=" T030HA piXjB4B51]BjQmO4C5]96i1663 PLmS8 T3M033]gdj709212 pk7kb0O111]i3jf0U1]il30 T6X01419 PNt[F4Ml601 TL]w3]^MtN0%"/>
+        <TopLine Value="324"/>
+        <CursorPos Y="468"/>
+        <FoldState Value=" T030HA piXjB4BB]9akd448 pjHj]8[I6P28[I49ieD66 PWi1E T3M033]Vdj7094]V2jL0v[94XlE0U114 Pk6l30 T6X01F PQtZ]DMl601 TLj7[;4PMtN0*"/>
       </Unit>
       <Unit>
         <Filename Value="viewers\rgvimageset.pas"/>
@@ -287,9 +302,8 @@
         <UnitName Value="DMViewer"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
-        <UsageCount Value="11"/>
-        <EditorIndex Value="11"/>
-        <TopLine Value="7"/>
+        <UsageCount Value="13"/>
+        <EditorIndex Value="13"/>
         <CursorPos X="23" Y="134"/>
       </Unit>
       <Unit>
@@ -547,8 +561,8 @@
         <Filename Value="viewers\rgvlayout.pas"/>
         <UnitName Value="rgvLayout"/>
         <Loaded Value="True"/>
-        <UsageCount Value="12"/>
-        <EditorIndex Value="12"/>
+        <UsageCount Value="14"/>
+        <EditorIndex Value="14"/>
       </Unit>
       <Unit>
         <Filename Value="..\TL2Lib\forms\fmlayoutedit.pas"/>
@@ -562,7 +576,7 @@
       <Unit>
         <Filename Value="gui.alt\copy.inc"/>
         <Loaded Value="True"/>
-        <UsageCount Value="12"/>
+        <UsageCount Value="14"/>
         <EditorIndex Value="8"/>
         <TopLine Value="301"/>
         <CursorPos X="23" Y="313"/>
@@ -585,10 +599,10 @@
         <Filename Value="viewers\rgvimage.pas"/>
         <UnitName Value="rgvImage"/>
         <Loaded Value="True"/>
-        <UsageCount Value="10"/>
-        <EditorIndex Value="10"/>
-        <TopLine Value="148"/>
-        <CursorPos X="3" Y="174"/>
+        <UsageCount Value="12"/>
+        <EditorIndex Value="11"/>
+        <TopLine Value="95"/>
+        <CursorPos X="3" Y="120"/>
       </Unit>
       <Unit>
         <Filename Value="D:\Work\LazTrunk\lazarus\lcl\include\picture.inc"/>
@@ -597,127 +611,209 @@
         <TopLine Value="598"/>
         <CursorPos Y="614"/>
       </Unit>
+      <Unit>
+        <Filename Value="viewers\BeRoDDS.pas"/>
+        <UsageCount Value="11"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="1278"/>
+        <CursorPos Y="1469"/>
+      </Unit>
+      <Unit>
+        <Filename Value="viewers\rgvsound.pas"/>
+        <UnitName Value="rgvSound"/>
+        <Loaded Value="True"/>
+        <UsageCount Value="12"/>
+        <EditorIndex Value="10"/>
+        <CursorPos X="3" Y="3"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\xMP3.pas"/>
+        <UsageCount Value="10"/>
+        <EditorIndex Value="-1"/>
+        <CursorPos X="30" Y="17"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\vorbis.pas"/>
+        <UsageCount Value="10"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="1413"/>
+        <CursorPos X="53" Y="1425"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\xOgg.pas"/>
+        <UsageCount Value="10"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="30"/>
+        <CursorPos Y="50"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\mp3.pas"/>
+        <UsageCount Value="10"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="3010"/>
+        <CursorPos Y="3026"/>
+      </Unit>
+      <Unit>
+        <Filename Value="D:\Work\LazTrunk\lazarus\lcl\include\fpimagebitmap.inc"/>
+        <UsageCount Value="10"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="126"/>
+        <CursorPos Y="141"/>
+      </Unit>
+      <Unit>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <UnitName Value="rgvFont"/>
+        <Loaded Value="True"/>
+        <UsageCount Value="11"/>
+        <EditorIndex Value="12"/>
+        <TopLine Value="161"/>
+        <CursorPos X="3" Y="180"/>
+      </Unit>
+      <Unit>
+        <Filename Value="D:\Work\LazTrunk\lazarus\components\freetype\easylazfreetype.pas"/>
+        <UnitName Value="EasyLazFreeType"/>
+        <UsageCount Value="11"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="911"/>
+        <CursorPos X="32" Y="939"/>
+      </Unit>
+      <Unit>
+        <Filename Value="D:\Work\LazTrunk\lazarus\components\freetype\lazfreetypefontcollection.pas"/>
+        <UnitName Value="LazFreeTypeFontCollection"/>
+        <UsageCount Value="11"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="960"/>
+        <CursorPos Y="992"/>
+      </Unit>
+      <Unit>
+        <Filename Value="D:\Work\LazTrunk\lazarus\components\lazutils\graphtype.pp"/>
+        <UnitName Value="GraphType"/>
+        <UsageCount Value="10"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="1771"/>
+        <CursorPos Y="1799"/>
+      </Unit>
+      <Unit>
+        <Filename Value="D:\Work\LazTrunk\lazarus\components\freetype\ttcache.pas"/>
+        <UnitName Value="TTCache"/>
+        <UsageCount Value="10"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="231"/>
+        <CursorPos Y="247"/>
+      </Unit>
     </Units>
-    <JumpHistory HistoryIndex="29">
+    <JumpHistory HistoryIndex="27">
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="128" TopLine="106"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="168" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="129" TopLine="106"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="157" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="130" TopLine="106"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="168" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="131" TopLine="106"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="170" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="132" TopLine="106"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="176" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="133" TopLine="107"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="175" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="134" TopLine="108"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="176" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="135" TopLine="109"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="175" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="136" TopLine="110"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="157" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="137" TopLine="111"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="175" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="140" TopLine="129"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="176" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="141" TopLine="129"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="175" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="142" TopLine="129"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="176" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="143" TopLine="129"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="175" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="144" TopLine="129"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="157" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="146" TopLine="129"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="175" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="167" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="176" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="168" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="157" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="171" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="176" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="172" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="157" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="173" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="176" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="175" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="175" TopLine="149"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="173" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="177" TopLine="150"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="168" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="151" Column="2" TopLine="150"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="179" TopLine="160"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="164" TopLine="151"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="174" Column="3" TopLine="157"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="138" TopLine="121"/>
       </Position>
       <Position>
-        <Filename Value="viewers\rgvimage.pas"/>
-        <Caret Line="174" Column="21" TopLine="148"/>
-      </Position>
-      <Position>
-        <Filename Value="gui.panels\fmpanel.pas"/>
-        <Caret Line="754" TopLine="741"/>
+        <Filename Value="viewers\rgvfont.pas"/>
+        <Caret Line="31" Column="2" TopLine="12"/>
       </Position>
       <Position>
         <Filename Value="gui.panels\fmpanel.pas"/>
-        <Caret Line="752" Column="24" TopLine="736"/>
-      </Position>
-      <Position>
-        <Filename Value="gui.panels\lv.inc"/>
-        <Caret Line="558" Column="50" TopLine="542"/>
+        <Caret Line="746" Column="15" TopLine="736"/>
       </Position>
     </JumpHistory>
     <RunParams>
@@ -739,19 +835,7 @@
   <Debugging>
     <Watches>
       <Item>
-        <Expression Value="FPanelType"/>
-      </Item>
-      <Item>
-        <Expression Value="ActiveCtrl"/>
-      </Item>
-      <Item>
-        <Expression Value="lctrl^.PAK"/>
-      </Item>
-      <Item>
-        <Expression Value="lpak"/>
-      </Item>
-      <Item>
-        <Expression Value="EE"/>
+        <Expression Value="TFontForm(result).ftfont"/>
       </Item>
     </Watches>
   </Debugging>

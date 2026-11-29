@@ -35,17 +35,6 @@ const
   SDDSFormatName = 'DirectDraw Surface';
 
 type
-  { TSharedImage }
-
-  TSharedDDSImage = class(TSharedCustomBitmap)
-  end;
-
-  TSharedTGAImage = class(TSharedCustomBitmap)
-  end;
-
-  TSharedWebPImage = class(TSharedCustomBitmap)
-  end;
-
   { TDDSImage }
 
   TDDSImage = class(TFPImageBitmap)
@@ -55,6 +44,9 @@ type
     class function GetSharedImageClass: TSharedRasterImageClass; override;
   public
     class function GetFileExtensions: string; override;
+  end;
+
+  TSharedTGAImage = class(TSharedCustomBitmap)
   end;
 
   { TTGAImage }
@@ -68,6 +60,9 @@ type
     class function GetFileExtensions: string; override;
   end;
 
+  TSharedDDSImage = class(TSharedCustomBitmap)
+  end;
+
   { TWebImage }
 
   TWEBPImage = class(TFPImageBitmap)
@@ -77,6 +72,9 @@ type
     class function GetSharedImageClass: TSharedRasterImageClass; override;
   public
     class function GetFileExtensions: string; override;
+  end;
+
+  TSharedWebPImage = class(TSharedCustomBitmap)
   end;
 
 
@@ -156,7 +154,7 @@ end;
 procedure Register;
 begin
   TPicture.RegisterFileFormat('dds', 'DirectDraw Surface', TDDSImage);
-  TPicture.RegisterClipboardFormat(RegisterClipboardFormat(DefaultTGAMimeType),TDDSImage);
+  TPicture.RegisterClipboardFormat(RegisterClipboardFormat(DefaultDDSMimeType),TDDSImage);
 
   TPicture.RegisterFileFormat('tga', 'TGA Image File', TTGAImage);
   TPicture.RegisterClipboardFormat(RegisterClipboardFormat(DefaultTGAMimeType),TTGAImage);
@@ -167,6 +165,7 @@ end;
 
 procedure UnRegister;
 begin
+  TPicture.UnregisterGraphicClass(TDDSImage);
   TPicture.UnregisterGraphicClass(TTGAImage);
   TPicture.UnregisterGraphicClass(TWEBPImage);
 end;

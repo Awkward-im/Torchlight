@@ -22,6 +22,11 @@ uses
   Buttons,
   ExtCtrls,
 
+  fpimage,
+  fpwritebmp,
+//  berodds,
+  xeldds,
+
 {$IFDEF UseFCL}
   lclimgreg,
 {$ELSE UseFCL}
@@ -32,6 +37,7 @@ uses
   ImagingNetworkGraphics,
   ImagingTarga,
   ImagingJpeg,
+  ImagingWebP,
 {$ENDIF UseFCL}
 
   RGGlobal,
@@ -74,6 +80,67 @@ begin
   imgPreview.Repaint;
 end;
 
+function RGVDDSLoad(abuf:PByte; asize:integer; aimg:TImage):boolean;
+var
+  limg:TFPMemoryImage;
+  lstr:TMemoryStream;
+  lwriter: TFPWriterBMP;
+  lfpc:TFPColor;
+  ldata:PByte;
+  lidx,y,x,lheight,lwidth:integer;
+
+  lll,lldata:TBytes;
+begin
+  result:=false;
+
+  setlength(lldata,asize);
+  move(abuf^,lldata[0],asize);
+  lll:=DecodeDds(lldata, lWidth, lHeight);
+  ldata:=@lll[0];
+  setlength(lldata,0);
+  
+  if ldata<>nil then
+
+//! BeRoDDS code
+//  if LoadDDSImage(abuf,asize,ldata,lwidth,lheight) then
+  begin
+    limg:=TFPMemoryImage.Create(lwidth,lheight);
+    lidx:=0;
+    for y:=0 to lheight-1 do
+    begin
+      for x:=0 to lwidth-1 do
+      begin
+        lfpc.Red  :=ldata[lidx+0] shl 8;
+        lfpc.Green:=ldata[lidx+1] shl 8;
+        lfpc.Blue :=ldata[lidx+2] shl 8;
+        lfpc.Alpha:=ldata[lidx+3] shl 8;
+        limg.Colors[x,y]:=lfpc;
+        inc(lidx,4);
+      end;
+    end;
+//    FreeMem(ldata);
+    SetLength(lll,0);
+
+    lstr:=TMemoryStream.Create();
+    try
+      lwriter := TFPWriterBMP.Create;
+      try
+        limg.SaveToStream(lstr, lwriter);
+        // or: lwriter.ImageWrite(lstr, limg);
+      finally
+        lwriter.Free;
+      end;
+      lstr.Position := 0;
+      aimg.Picture.LoadFromStream(lstr);
+      result:=true;
+    finally
+      lstr.Free;
+    end;
+
+    limg.Free;
+  end;
+end;
+
 function PreviewImage(var actrl:TRGController; aidx:integer):TForm;
 var
   lst :TMemoryStream;
@@ -83,6 +150,7 @@ var
   lbuf:PByte;
   ls:AnsiString;
   lsize:integer;
+  ldone:boolean;
 begin
   lbuf:=nil;
   lsize:=actrl.GetBinary(aidx,lbuf);
@@ -136,18 +204,25 @@ begin
         (PByte(lbuf)[2]=ORD('S'))) and
        (ls<>'.DDS') then ls:='.DDS';
 
+    ldone:=false;
 {$IFNDEF UseFCL}
-    if (ls='.DDS') or (ls='.PNG') or (ls='.TGA') then
+    InitImage(limg);
+    ldone:=LoadImageFromMemory(lbuf,lsize,limg);
+    if ldone then
     begin
-      InitImage(limg);
-      LoadImageFromMemory(lbuf,lsize,limg);
       try
         ConvertDataToBitmap(limg,imgPreview.Picture.Bitmap);
       except
+        on E: Exception do
+        begin
+          ldone:=false;
+          RGLog.Add(E.Message);
+        end;
       end;
       FreeImage(limg);
-    end
-    else
+    end;
+
+    if not ldone then
 {$ENDIF}
     begin
       lst:=TMemoryStream.Create();
@@ -159,12 +234,22 @@ begin
         try
 //          imgPreview.Picture.LoadFromStream(lst);
           imgPreview.Picture.LoadFromStreamWithFileExt(lst, ls);
+          ldone:=true;
         except
+          on E: Exception do
+          begin
+            ldone:=false;
+            RGLog.Add(E.Message);
+          end;
         end;
       finally
         lst.Free;
       end;
     end;
+
+    if (not ldone) and (ls='.DDS') then 
+      RGVDDSLoad(lbuf,lsize,imgPreview);
+
     FreeMem(lbuf);
     imgPreview.Hint:='Size: '+
         IntToStr(imgPreview.Picture.Width)+' x '+

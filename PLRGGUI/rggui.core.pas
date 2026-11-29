@@ -112,6 +112,9 @@ function ClosePak(actrl:PRGController=nil; aforce:boolean=false):boolean;
 
 {%REGION Unpack}
 function SaveFile(actrl:PRGController; aidx:integer; testonly:boolean=false):boolean;
+function SaveFile(const adir:string;              // destination dir and filename
+                  actrl:PRGController; aidx:integer;
+                  testonly:boolean):boolean;      // do not save on disk. for unpack/convert check
 function SaveFile(const adir,aname:string;        // destination dir and filename
                   adata:PByte; asize:integer;
                   aver:integer):boolean;
@@ -550,6 +553,25 @@ end;
 
 function SaveFile(actrl:PRGController; aidx:integer; testonly:boolean=false):boolean;
 var
+  ldir:string;
+begin
+  if not testonly then
+  begin
+    if cfgUnpackDir='' then
+      loutdir:=ExtractFileDir(ParamStr(0))
+    else
+      loutdir:=cfgUnpackDir;
+  end
+  else
+    ldir:='';
+
+  result:=SaveFile(ldir, actrl, aidx, testonly);
+end;
+
+function SaveFile(const adir:string;              // destination dir and filename
+                  actrl:PRGController; aidx:integer;
+                  testonly:boolean):boolean;      // do not save on disk. for unpack/convert check
+var
   lbuf:PByte;
   loutdir,lsdir,lsname:string;
   ltime:TDateTime;
@@ -576,10 +598,7 @@ begin
   ltime:=0;
   if not testonly then
   begin
-    if cfgUnpackDir='' then
-      loutdir:=ExtractFileDir(ParamStr(0))
-    else
-      loutdir:=cfgUnpackDir;
+    loutdir:=adir;
     if not (loutdir[Length(loutdir)] in ['\','/']) then loutdir:=loutdir+'\';
 
     if cfgUsePakName then loutdir:=loutdir+actrl^.PAK.Name+'\';

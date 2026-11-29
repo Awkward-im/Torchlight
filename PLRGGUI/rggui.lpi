@@ -28,7 +28,7 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
-            <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items"/>
+            <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items;..\Addons\TAudio;..\Addons\TAudio\lame"/>
             <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)-$(BuildMode)"/>
           </SearchPaths>
           <Parsing>
@@ -75,7 +75,7 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
-            <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items"/>
+            <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items;..\Addons\TAudio;..\Addons\TAudio\lame"/>
             <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)-$(BuildMode)"/>
           </SearchPaths>
           <CodeGeneration>
@@ -111,7 +111,7 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
-            <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items"/>
+            <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items;..\Addons\TAudio;..\Addons\TAudio\lame"/>
             <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)-$(BuildMode)"/>
           </SearchPaths>
           <CodeGeneration>
@@ -253,6 +253,14 @@
         <ResourceBaseClass Value="Form"/>
         <UnitName Value="fmItemEdit"/>
       </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\xAudio.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\Addons\TAudio\lame\LameSimple.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
@@ -263,7 +271,7 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
-      <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items"/>
+      <OtherUnitFiles Value="..\TL2Lib;..\Addons;..\TL2Lib\forms;viewers;..\Addons\Imaging;..\Addons\HexView;..\Meshes;plugins;gui.panels;gui.settings;gui.base;plugins\items;..\Addons\TAudio;..\Addons\TAudio\lame"/>
       <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)-$(BuildMode)"/>
     </SearchPaths>
     <Linking>

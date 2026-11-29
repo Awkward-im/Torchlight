@@ -81,7 +81,7 @@
 {.$DEFINE TIFF_NO_BUNDLED}        // leave out PasTiff (libtiff shared library only)
 
 // WebP (Extensions/Libs/ImagingLibWebP.pas)
-{.$DEFINE WEBP_NO_DYNLIB}         // never look for libwebp shared library
+{$DEFINE WEBP_NO_DYNLIB}         // never look for libwebp shared library
 {.$DEFINE WEBP_NO_BUNDLED}        // leave out Pascal WebP decoder (WebPDec)
 
 { Source options

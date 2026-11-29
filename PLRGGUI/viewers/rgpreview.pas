@@ -41,6 +41,7 @@ uses
   ,rgvSound
   ,rgvImage
   ,rgvText
+  ,rgvFont
   ;
 
 
@@ -142,6 +143,9 @@ begin
 
   // Sound
   else if lrec.ftype=typeSound then result:=PreviewSound(actrl,aidx)
+
+  // Font
+  else if lrec.ftype=typeFont then result:=PreviewFont(actrl,aidx)
 
   else
   begin
